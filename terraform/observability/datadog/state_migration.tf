@@ -18,4 +18,3 @@ removed {
     destroy = false
   }
 }
-
