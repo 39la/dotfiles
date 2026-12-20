@@ -1,5 +1,5 @@
 output "compartment_id" {
-  description = "AlwaysFreeCompaerment OCID (同一 root の compartment リソースを直接参照)。"
+  description = "AlwaysFreeCompaerment OCID managed by the oci-iam root."
   value       = local.compartment_id
 }
 

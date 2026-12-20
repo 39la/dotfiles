@@ -40,22 +40,6 @@ variable "runtime_service_account_id" {
   default     = "dotfiles-gce-runtime"
 }
 
-variable "bootstrap_admin_member" {
-  description = "operator service accountをimpersonateする管理者principal。例: user:admin@example.com。"
-  type        = string
-
-  validation {
-    condition     = can(regex("^(user|group|serviceAccount):.+$", var.bootstrap_admin_member))
-    error_message = "IAM member形式でprincipalを指定してください。"
-  }
-}
-
-variable "remove_legacy_editor_bindings" {
-  description = "VM移行と既存workloadの権限確認後に、project直付けroles/editorをすべて除去する。"
-  type        = bool
-  default     = false
-}
-
 variable "billing_account_id" {
   description = "このprojectに紐づくbilling account ID。アカウント全体ではなく、このprojectだけのbudgetを作る。"
   type        = string

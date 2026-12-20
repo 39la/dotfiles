@@ -1,21 +1,17 @@
 data "grafana_data_source" "metrics" {
-  provider = grafana.stack
-  name     = var.metrics_datasource_name
+  name = var.metrics_datasource_name
 }
 
 data "grafana_data_source" "logs" {
-  provider = grafana.stack
-  name     = var.logs_datasource_name
+  name = var.logs_datasource_name
 }
 
 data "grafana_data_source" "traces" {
-  provider = grafana.stack
-  name     = var.traces_datasource_name
+  name = var.traces_datasource_name
 }
 
 data "grafana_data_source" "profiles" {
-  provider = grafana.stack
-  name     = var.profiles_datasource_name
+  name = var.profiles_datasource_name
 }
 
 locals {
@@ -30,7 +26,6 @@ locals {
 }
 
 resource "grafana_dashboard" "canary_matrix" {
-  provider    = grafana.stack
   folder      = grafana_folder.platform.uid
   config_json = local.dashboard_json
   overwrite   = true

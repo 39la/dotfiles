@@ -1,37 +1,13 @@
-variable "operator_token" {
-  description = "Grafana Cloud organization access policy token used only for IAM bootstrap."
-  type        = string
-  sensitive   = true
-}
-
 variable "stack_token" {
   description = "Grafana Cloud Stack Editor service-account token used for dashboard API operations."
   type        = string
   sensitive   = true
 }
 
-variable "stack_slug" {
-  description = "Grafana Cloud stack slug."
-  type        = string
-  default     = "nand"
-}
-
 variable "stack_url" {
   description = "Grafana Cloud stack URL used by the dashboard provider."
   type        = string
   default     = "https://nand.grafana.net"
-}
-
-variable "cloud_region" {
-  description = "Grafana Cloud API region for organization-scoped access policies."
-  type        = string
-  default     = "prod-ap-northeast-0"
-}
-
-variable "organization_id" {
-  description = "Grafana Cloud organization ID."
-  type        = number
-  default     = 1843818
 }
 
 variable "metrics_datasource_name" {

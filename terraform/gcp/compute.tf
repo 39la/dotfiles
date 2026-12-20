@@ -37,7 +37,7 @@ resource "google_compute_instance" "always_free" {
   }
 
   service_account {
-    email  = google_service_account.runtime.email
+    email  = local.runtime_service_account_email
     scopes = ["cloud-platform"]
   }
 

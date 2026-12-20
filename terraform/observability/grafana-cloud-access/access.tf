@@ -1,10 +1,8 @@
 data "grafana_cloud_stack" "stack" {
-  provider = grafana.cloud
-  slug     = var.stack_slug
+  slug = var.stack_slug
 }
 
 resource "grafana_cloud_access_policy" "terraform_operator" {
-  provider     = grafana.cloud
   name         = "dotfiles-terraform"
   display_name = "Dotfiles Terraform operator"
   region       = var.cloud_region
@@ -27,9 +25,8 @@ resource "grafana_cloud_access_policy" "terraform_operator" {
 }
 
 resource "grafana_cloud_access_policy_token" "terraform_operator" {
-  provider         = grafana.cloud
-  name             = "dotfiles-terraform-token"
-  display_name     = "Dotfiles Terraform operator token"
+  name             = "dotfiles-terraform-token-v2"
+  display_name     = "Dotfiles Terraform operator token v2"
   region           = var.cloud_region
   access_policy_id = grafana_cloud_access_policy.terraform_operator.policy_id
 
@@ -39,7 +36,6 @@ resource "grafana_cloud_access_policy_token" "terraform_operator" {
 }
 
 resource "grafana_cloud_access_policy" "ingest" {
-  provider     = grafana.cloud
   name         = "dotfiles-observability-ingest"
   display_name = "Dotfiles observability ingest"
   region       = var.cloud_region
@@ -61,9 +57,8 @@ resource "grafana_cloud_access_policy" "ingest" {
 }
 
 resource "grafana_cloud_access_policy_token" "ingest" {
-  provider         = grafana.cloud
-  name             = "dotfiles-observability-ingest-token"
-  display_name     = "Dotfiles observability ingest token"
+  name             = "dotfiles-observability-ingest-token-v2"
+  display_name     = "Dotfiles observability ingest token v2"
   region           = var.cloud_region
   access_policy_id = grafana_cloud_access_policy.ingest.policy_id
 
@@ -73,7 +68,6 @@ resource "grafana_cloud_access_policy_token" "ingest" {
 }
 
 resource "grafana_cloud_stack_service_account" "dashboard" {
-  provider    = grafana.cloud
   stack_slug  = var.stack_slug
   name        = "dotfiles-dashboard"
   role        = "Editor"
@@ -85,9 +79,8 @@ resource "grafana_cloud_stack_service_account" "dashboard" {
 }
 
 resource "grafana_cloud_stack_service_account_token" "dashboard" {
-  provider           = grafana.cloud
   stack_slug         = var.stack_slug
-  name               = "dotfiles-dashboard-token"
+  name               = "dotfiles-dashboard-token-v2"
   service_account_id = grafana_cloud_stack_service_account.dashboard.id
 
   lifecycle {

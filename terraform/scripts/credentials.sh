@@ -100,9 +100,12 @@ tf_profile_file() {
   oci-observability) printf '%s\n' "${TF_CRED_DIR}/oci-observability.env" ;;
   gcp) printf '%s\n' "${TF_CRED_DIR}/gcp.env" ;;
   gcp-observability) printf '%s\n' "${TF_CRED_DIR}/gcp-observability.env" ;;
-  cloudflare) printf '%s\n' "${TF_CRED_DIR}/cloudflare.env" ;;
-  grafana-cloud) printf '%s\n' "${TF_CRED_DIR}/grafana-cloud.env" ;;
-  datadog) printf '%s\n' "${TF_CRED_DIR}/datadog.env" ;;
+  cloudflare-dns) printf '%s\n' "${TF_CRED_DIR}/cloudflare-dns.env" ;;
+  cloudflare-zone) printf '%s\n' "${TF_CRED_DIR}/cloudflare-zone.env" ;;
+  grafana-cloud-access) printf '%s\n' "${TF_CRED_DIR}/grafana-cloud-access.env" ;;
+  grafana-cloud-dashboard) printf '%s\n' "${TF_CRED_DIR}/grafana-cloud-dashboard.env" ;;
+  datadog-access) printf '%s\n' "${TF_CRED_DIR}/datadog-access.env" ;;
+  datadog-dashboard) printf '%s\n' "${TF_CRED_DIR}/datadog-dashboard.env" ;;
   new-relic) printf '%s\n' "${TF_CRED_DIR}/new-relic.env" ;;
   aws) printf '%s\n' '' ;;
   *) return 1 ;;
@@ -145,16 +148,19 @@ tf_load_profile() {
       tf_source_env "$file"
     fi
     ;;
-  cloudflare)
+  cloudflare-dns | cloudflare-zone)
     tf_source_env "$file"
     tf_require_var TF_VAR_api_token
     ;;
-  grafana-cloud)
+  grafana-cloud-access)
     tf_source_env "$file"
     tf_require_var TF_VAR_operator_token
+    ;;
+  grafana-cloud-dashboard)
+    tf_source_env "$file"
     tf_require_var TF_VAR_stack_token
     ;;
-  datadog)
+  datadog-access | datadog-dashboard)
     tf_source_env "$file"
     tf_require_var TF_VAR_api_key
     tf_require_var TF_VAR_app_key
@@ -229,7 +235,7 @@ tf_load_credentials() {
 
   case "$root" in
   aws | observability/aws) tf_prepare_aws "$root" "$check_only" || return 1 ;;
-  gcp | observability/gcp) tf_prepare_gcp "$check_only" || return 1 ;;
+  gcp | gcp-iam | observability/gcp | observability/gcp-iam) tf_prepare_gcp "$check_only" || return 1 ;;
   esac
 }
 
@@ -243,8 +249,8 @@ tf_require_backend() {
 tf_root_gcp_project() {
   local root="${1:-}" default
   case "$root" in
-  gcp) default="saqula-479720" ;;
-  observability/gcp) default="observability-509319" ;;
+  gcp | gcp-iam) default="saqula-479720" ;;
+  observability/gcp | observability/gcp-iam) default="observability-509319" ;;
   *) return 1 ;;
   esac
   printf '%s\n' "${GCP_PROJECT_ID:-$default}"
@@ -253,8 +259,8 @@ tf_root_gcp_project() {
 tf_root_gcp_operator_id() {
   local root="${1:-}" default
   case "$root" in
-  gcp) default="dotfiles-gcp-tf" ;;
-  observability/gcp) default="dotfiles-observability-tf" ;;
+  gcp | gcp-iam) default="dotfiles-gcp-tf" ;;
+  observability/gcp | observability/gcp-iam) default="dotfiles-observability-tf" ;;
   *) return 1 ;;
   esac
   printf '%s\n' "${GCP_OPERATOR_SA_ID:-$default}"

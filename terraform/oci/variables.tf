@@ -45,42 +45,12 @@ variable "tenancy_ocid" {
   type        = string
 }
 
-variable "managed_compartment_ocid" {
-  description = "既存のManagedCompartmentForPaaS OCID。"
+variable "always_free_compartment_ocid" {
+  description = "AlwaysFreeCompaerment OCID managed by the oci-iam root."
   type        = string
-}
 
-variable "psm_root_policy_statements" {
-  description = "import済みのservice-owned PSM policy statements。"
-  type        = list(string)
-  sensitive   = true
-}
-
-variable "psm_managed_compartment_policy_statements" {
-  description = "import済みのservice-owned PSM compartment policy statements。"
-  type        = list(string)
-  sensitive   = true
-}
-
-variable "iam_user_ocid" {
-  description = "terraform-iam user OCID (TF_VAR_iam_user_ocid, ~/.config/dotfiles-terraform/oci-iam.env)."
-  type        = string
-}
-
-variable "iam_fingerprint" {
-  description = "terraform-iam API key fingerprint (TF_VAR_iam_fingerprint)."
-  type        = string
-}
-
-variable "iam_private_key_path" {
-  description = "terraform-iam API private key path (TF_VAR_iam_private_key_path)."
-  type        = string
-  sensitive   = true
-}
-
-variable "iam_private_key_password" {
-  description = "terraform-iam API key passphrase, empty when unencrypted (TF_VAR_iam_private_key_password)."
-  type        = string
-  sensitive   = true
-  default     = ""
+  validation {
+    condition     = can(regex("^ocid1\\.compartment\\.", var.always_free_compartment_ocid))
+    error_message = "Set an OCI compartment OCID."
+  }
 }
