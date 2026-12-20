@@ -1,6 +1,12 @@
 # These resources moved to the oci-iam root. The non-destructive removed
 # blocks prevent the workload root from destroying them before their state is
 # migrated.
+#
+# Before the first post-migration plan/apply of this root, remove every moved
+# resource that still exists with `./terraform/tofu.sh <root> state rm`.
+# OpenTofu refreshes removed resources before forgetting them, but the old
+# provider alias or permissions may no longer exist in this root. These blocks
+# are a non-destructive guard, not an automatic state migration.
 
 removed {
   from = oci_identity_compartment.always_free

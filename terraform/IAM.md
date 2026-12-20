@@ -98,14 +98,23 @@ root 分割は state をまたぐ resource 移動。workload root 側には `des
 
 1. 対象 root の `state pull` backup を取る。
 2. 新しい root の `backend.hcl`、tfvars、credential env を作る。
-3. key / token 以外の既存 resource を新しい root へ `tofu.sh <root> import` で adopt する。
-   ID は旧 state か cloud console から確認する。
-4. 新しい root を apply する。GCP SA key、Grafana token、Datadog key は secret 値を
-   import できないため、新しい値が発行される。必要な値を ragenix / credential env へ写す。
-5. workload / dashboard root を apply し、旧 state から moved resource を外す。
-   `observability/gcp` では sink writer の project-level binding を topic-level binding へ
-   置き換える。
-6. 新しい key / token への切り替えを確認してから、旧 key / token を cloud console / CLI で revoke する。
+3. 旧 root を plan / apply する前に、旧 state に残っている moved resource を外す。
+   `state_migration.tf` の候補と `tofu.sh <root> state list` を突き合わせ、存在する
+   resource だけ `tofu.sh <root> state rm` する。for_each resource は instance なしの
+   resource address を渡せば全 instance が外れる。`removed` block でも OpenTofu は
+   forget 前に refresh するため、旧 provider alias や IAM read 権限がない root では
+   この手順を省略すると plan 自体が失敗する。`state rm` は refresh しない。
+4. key / token 以外の既存 resource を新しい root へ `tofu.sh <root> import` で adopt する。
+   ID は旧 state backup か cloud console から確認する。
+5. 新しい root を apply する。GCP SA key、Grafana token、Datadog key は secret 値を
+   import できないため、新しい値が発行される。Grafana token は pre-split の同名 token と
+   衝突しないよう `*-v2` 名で発行される。必要な値を ragenix / credential env へ写す。
+6. workload / dashboard root を apply し、残った resource を reconcile する。
+   `observability/gcp` では `google_project_iam_member.sink_writer` も手順3で state から外し、
+   topic-level binding を作成した後、管理者 session で旧 project-level binding を削除する。
+   writer identity は `tofu.sh observability/gcp state show google_logging_project_sink.logs`
+   で確認できる。
+7. 新しい key / token への切り替えを確認してから、旧 key / token を cloud console / CLI で revoke する。
 
 live migration を済ませるまでは、IAM / access root と workload root の apply 順序を
 運用対象として扱う。自動化した一括 apply はしない。
