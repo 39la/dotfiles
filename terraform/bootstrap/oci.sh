@@ -106,7 +106,7 @@ if os.path.exists(tfvars):
         tenancy = match.group(1)
 
 if not tenancy:
-    print("  MISS tenancy_ocid in terraform/oci/terraform.tfvars", file=sys.stderr)
+    print("  MISS tenancy_ocid in terraform/oci-iam/terraform.tfvars", file=sys.stderr)
     sys.exit(1)
 
 compartment = find(

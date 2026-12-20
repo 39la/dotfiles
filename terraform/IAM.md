@@ -10,8 +10,9 @@ Terraform / OpenTofu 全体の IAM 設計判断。resource の一覧はコード
 - 長命な鍵を減らす。GCP operator は impersonation、AWS operator は SSO、OCI は
   用途別 API key。
 - 管理者 credential は IAM / access root だけ。workload の日常 plan / apply では使わない。
-- secret 値は Terraform で管理しない。OCI Vault の `secret_content` は
-  `ignore_changes`。
+- 外部で発行・保管する secret 値は Terraform で管理しない。provider 生成の
+  key / token は state に残る例外として rotation 対象にする。OCI Vault の
+  `secret_content` は `ignore_changes`。
 
 ## コード配置
 
@@ -68,7 +69,7 @@ Identity Center の有効化と identity source は stage 0 の手作業。Terra
   operator SA は鍵を持たない。
 - operator SA の custom role に project IAM の変更権限は含めない。
 - runtime SA は log / metric / trace の write のみ。runtime SA key は IAM root に置く。
-- GCP operator の tokenCreator は `user+admin@example.com` に統一済み。
+- GCP operator の tokenCreator は、各 IAM root の `bootstrap_admin_member` で指定する。
 
 ## SaaS
 
