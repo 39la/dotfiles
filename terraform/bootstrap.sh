@@ -2,7 +2,7 @@
 # Stage-0 bootstrap dispatcher.
 #
 #   ./terraform/bootstrap.sh oci [--check]  # OCI state bucket / backend identity / operators
-#   ./terraform/bootstrap.sh gcp [--check]  # GCP operator impersonation bootstrap
+#   ./terraform/bootstrap.sh gcp [--check]  # GCP IAM identity bootstrap
 #   ./terraform/bootstrap.sh aws [--check]  # AWS SSO / backend readiness
 #   ./terraform/bootstrap.sh doctor         # same as tofu.sh doctor
 set -euo pipefail
@@ -16,7 +16,7 @@ usage() {
   cat <<'EOF'
 usage:
   bootstrap.sh oci [--check]
-  bootstrap.sh gcp [gcp|observability/gcp] [--check]
+  bootstrap.sh gcp [gcp-iam|observability/gcp-iam] [--check]
   bootstrap.sh aws [aws|observability/aws] [--check]
   bootstrap.sh doctor
 EOF

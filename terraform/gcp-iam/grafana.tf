@@ -18,7 +18,7 @@ resource "google_project_iam_member" "grafana_monitoring" {
   member  = "serviceAccount:${google_service_account.grafana_monitoring.email}"
 }
 
-# 鍵は observability/gcp の runtime 鍵と同じ方式で TF 管理する
+# 鍵は observability/gcp-iam の runtime 鍵と同じ方式で TF 管理する
 # （google_service_account_key + sensitive output、秘密は state のみに保存）。
 # 既存の手動キー fa105f87… は import できないため、新キーを発行して差し替える。
 resource "google_service_account_key" "grafana_monitoring" {
