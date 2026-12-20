@@ -84,3 +84,16 @@ variable "iam_private_key_password" {
   sensitive   = true
   default     = ""
 }
+
+variable "compose_runtime_secret_ocids" {
+  description = "Vault secret OCIDs that compose-runtime may read. Must match the vaultSecretId values in compose/observability/service.json."
+  type        = list(string)
+
+  validation {
+    condition = (
+      length(var.compose_runtime_secret_ocids) > 0 &&
+      alltrue([for id in var.compose_runtime_secret_ocids : can(regex("^ocid1\\.vaultsecret\\.", id))])
+    )
+    error_message = "Set at least one OCI Vault secret OCID."
+  }
+}
