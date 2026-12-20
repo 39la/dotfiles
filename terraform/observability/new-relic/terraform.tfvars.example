@@ -1,0 +1,2 @@
+# Copy to terraform.tfvars and fill locally. Never commit real values.
+account_id = 0

@@ -1,0 +1,78 @@
+services:
+  pack-host:
+    image: nginx:1.31.9-alpine@sha256:fb4658584bd9a916ffb6f6e365f97c25cfdb2923801f551ea08356e695f14ff7
+    restart: unless-stopped
+    volumes:
+      - ./pack:/usr/share/nginx/html:ro
+    networks: [minecraft]
+    healthcheck:
+      test: [CMD, wget, -q, --spider, 'http://127.0.0.1/pack.toml']
+      interval: 15s
+      timeout: 5s
+      retries: 10
+  minecraft:
+    image: itzg/minecraft-server:2026.11.1-java21@sha256:162c4ef04ce49aad1f3f2f882fe5f0926531db015d8db70e06ce2623466163b7
+    restart: unless-stopped
+    environment:
+      TYPE: NEOFORGE
+      VERSION: 1.21.1
+      NEOFORGE_VERSION: 21.1.248
+      EULA: "TRUE"
+      MEMORY: 8G
+      USE_AIKAR_FLAGS: "true"
+      ENABLE_ROLLING_LOGS: "true"
+      TZ: Asia/Tokyo
+      MODE: creative
+      LEVEL_TYPE: flat
+      PACKWIZ_URL: http://pack-host/pack.toml
+      # packwiz管理外の友人作パッチを暫定配置できるようにする。
+      PACKWIZ_REMOVE_OLD_MODS: "false"
+    # public 25565の所有者はrouterへ移した。minecraftはnetwork内からだけ到達可能。
+    ports:
+      - 127.0.0.1:8100:8100
+    volumes:
+      - /data/apps/minecraft/server:/data
+    networks: [minecraft, observability]
+    depends_on:
+      pack-host:
+        condition: service_healthy
+    # routerのscale downでgraceful stopされる。Aikar flagのセーブ時間を見て2mを確保する。
+    stop_grace_period: 2m
+    labels:
+      mc-router.host: ${MINECRAFT_ROUTER_HOST:?MINECRAFT_ROUTER_HOST is required in config.env}
+      # routerとminecraftがnetworkを2つ共有するため、backend到達に使うnetworkを明示する。
+      mc-router.network: minecraft
+    healthcheck:
+      test: [CMD-SHELL, mc-health]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 2m
+  router:
+    image: itzg/mc-router:1.56.5@sha256:e2f002006d617b2df898c9beec963baa212c685aae1df83de5a13ebf5b5966c9
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Tokyo
+      IN_DOCKER: "true"
+      AUTO_SCALE_UP: "true"
+      AUTO_SCALE_DOWN: "true"
+      AUTO_SCALE_DOWN_AFTER: 30m
+      AUTO_SCALE_ASLEEP_MOTD: "サーバーは休止中です。再度接続すると起動します！"
+      AUTO_SCALE_LOADING_MOTD: "サーバーを起動中です…タイムアウトしたら再接続してください"
+      METRICS_BACKEND: prometheus
+      RECORD_LOGINS: "true"
+      API_BINDING: 0.0.0.0:9182
+    ports:
+      - 25565:25565
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    # imageは非rootで動くため、docker.sockのgroup(gid)を追加する。
+    group_add: ["131"]
+    networks: [minecraft, observability]
+networks:
+  minecraft:
+    external: true
+    name: minecraft
+  observability:
+    external: true
+    name: observability

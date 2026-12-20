@@ -1,0 +1,105 @@
+[options]
+focus_follows_mouse = false  # マウスで自動フォーカス。うざいので外す。
+mouse_follows_focus = false
+auto_center = false  # つける
+animation_speed = 16.0
+preset_column_widths = [0.20, 0.25, 0.33, 0.5, 0.66, 0.75, 1.0, 1.5]
+window_resize_cycle = true
+window_hidden_ratio = 0.20
+
+[padding]
+top = 8
+bottom = 12
+
+[decorations.active.border]
+enabled = true
+color = "#89b4fa"
+opacity = 0.9
+width = 4.0
+radius = "auto"
+
+[decorations.inactive.dim]
+opacity = -0.05
+opacity_night = -0.10
+
+[swipe]
+sensitivity = 0.35
+deceleration = 6.0
+continuous = true  # stripを端までいくか
+
+[swipe.gesture]
+fingers_count = 3  # spaces/missions controlを4本にした
+direction = "Natural"
+vertical = false
+
+[swipe.scroll]
+modifier = "alt"
+# vertical_modifier = "shift"
+
+# Adobeゾーン
+[windows.after_effects]
+bundle_id = "com.adobe.AfterEffects.application"
+title = ".*"
+manage = true
+
+[windows.premiere_pro]
+bundle_id = "com.adobe.PremierePro.26"  # バージョン番号なんなんだお前
+title = ".*"
+manage = true
+
+[windows.photoshop]
+bundle_id = "com.adobe.Photoshop"
+title = ".*"
+manage = true
+
+[windows.illustrator]
+bundle_id = "com.adobe.illustrator"
+title = ".*"
+manage = true
+
+# キーバインド！
+[bindings]
+# Focus: ctrl + alt
+window_focus_west = "alt - h"
+window_focus_south = "alt - j"
+window_focus_north = "alt - k"
+window_focus_east = "alt - l"
+
+# Move: ctrl + alt + shift
+window_swap_west = "alt + shift - h"
+window_swap_south = "alt + shift - j"
+window_swap_north = "alt + shift - k"
+window_swap_east = "alt + shift - l"
+
+# View / size
+window_resize = "alt - r"
+window_shrink = "alt - comma"
+window_grow = "alt - period"
+# window_vertical_shrink = "ctrl + alt - comma"
+# window_vertical_grow   = "ctrl + alt - period"
+
+window_stack = "alt - s"
+window_unstack = "alt + shift - s"
+
+window_center = "alt - c"
+window_fullwidth = "alt - f"
+# window_snap      = "alt - s"
+window_balance = "alt - b"
+window_equalize = "alt - e"
+# Floating
+window_manage = "alt - space"
+
+# Virtual workspaces
+window_virtual_north = "ctrl + alt - u"
+window_virtual_south = "ctrl + alt - i"
+window_virtualmove_north = "ctrl + alt + shift - u"
+window_virtualmove_south = "ctrl + alt + shift - i"
+
+window_virtualnum_1 = "ctrl + alt - 1"
+window_virtualnum_2 = "ctrl + alt - 2"
+window_virtualnum_3 = "ctrl + alt - 3"
+
+window_nextdisplay = "ctrl + alt - n"
+
+restart = "ctrl + alt - r"
+quit = "ctrl + alt + shift - q"

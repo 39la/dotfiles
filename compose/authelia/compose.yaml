@@ -1,0 +1,22 @@
+services:
+  authelia:
+    image: authelia/authelia:4.39.28
+    restart: unless-stopped
+    env_file:
+      - ${PUBLIC_ENV_FILE}
+      - ${SECRET_ENV_FILE}
+    volumes:
+      # Non-secret config lives in the bundle (dotfiles is the source of truth).
+      - ./config/configuration.yml:/config/configuration.yml:ro
+      # User database (password hashes) and the future OIDC issuer key live
+      # in host state, never in git. Created at deploy time, see README.
+      - /data/apps/authelia/secrets:/secrets:ro
+      # SQLite storage + filesystem notifier output.
+      - /data/apps/authelia/data:/data
+    ports:
+      - 127.0.0.1:9091:9091
+    healthcheck:
+      test: [CMD, /app/healthcheck.sh]
+      interval: 15s
+      timeout: 5s
+      retries: 10

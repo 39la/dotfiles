@@ -1,0 +1,13 @@
+name = "Create TrackSta (Stations & Tracks)"
+filename = "tracksta-neoforge-1.0.0.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "7834650102357f983926d949fb845c2ace6ebe14"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 8624978
+project-id = 1648543

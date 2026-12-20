@@ -1,0 +1,11 @@
+# 実値をここへ保存せず、backend.hclを複製してローカルだけで利用する。
+bucket                      = "tofu-state"
+key                         = "oci-nixcloud/terraform.tfstate"
+region                      = "ap-osaka-1"
+endpoint                    = "https://<namespace>.compat.objectstorage.ap-osaka-1.oraclecloud.com"
+use_path_style              = true
+skip_region_validation      = true
+skip_credentials_validation = true
+skip_requesting_account_id  = true
+skip_metadata_api_check     = true
+use_lockfile                = true

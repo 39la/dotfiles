@@ -1,0 +1,80 @@
+# Authelia configuration (non-secret parts only).
+# Secrets are injected via environment from the bundle-encrypted secret file
+# (service.json id: authelia-env):
+#   AUTHELIA_SESSION_SECRET
+#   AUTHELIA_STORAGE_ENCRYPTION_KEY
+#   AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET
+#   AUTHELIA_IDENTITY_PROVIDERS_OIDC_HMAC_SECRET (only when OIDC is enabled)
+server:
+  address: 'tcp://:9091/'
+log:
+  level: 'info'
+totp:
+  issuer: 'example-tailnet.ts.net'
+webauthn:
+  display_name: 'example-tailnet'
+  selection_criteria:
+    user_verification: 'preferred'
+authentication_backend:
+  file:
+    path: '/secrets/users_database.yml'
+    password:
+      algorithm: 'argon2'
+access_control:
+  default_policy: 'deny'
+  rules:
+    # The portal itself must be reachable to log in.
+    - domain: 'authelia.example-tailnet.ts.net'
+      policy: 'bypass'
+    # Everything else on the tailnet domains starts at two_factor.
+    # Narrow this per service when forward-auth targets are wired up.
+    - domain: '*.example-tailnet.ts.net'
+      policy: 'two_factor'
+session:
+  # In-memory sessions (no Redis): restarting Authelia logs everyone out.
+  # Acceptable for a single-user tailnet; add Redis only if that hurts.
+  expiration: '1 hour'
+  inactivity: '5 minutes'
+  cookies:
+    - domain: 'example-tailnet.ts.net'
+      authelia_url: 'https://authelia.example-tailnet.ts.net'
+      # NOTE: default_redirection_url must differ from authelia_url
+      # (validate-config rejects them being equal); omit it.
+regulation:
+  max_retries: 3
+  find_time: '2 minutes'
+  ban_time: '5 minutes'
+storage:
+  local:
+    path: '/data/db.sqlite3'
+notifier:
+  # Filesystem notifier until SMTP is configured: password-reset and
+  # identity-verification mails land in this file instead of being sent.
+  filesystem:
+    filename: '/data/notification.txt'
+
+# ---------------------------------------------------------------------------
+# OIDC provider (disabled for now; enable as a separate step)
+#
+# 1. Generate the issuer key into host state (never into git):
+#      authelia crypto pair rsa generate --file /data/apps/authelia/secrets/oidc-issuer.pem
+#    (via the authelia image, at deploy time)
+# 2. Add AUTHELIA_IDENTITY_PROVIDERS_OIDC_HMAC_SECRET to the secret file.
+# 3. Uncomment and adjust:
+#
+# identity_providers:
+#   oidc:
+#     jwks:
+#       - key_id: 'main'
+#         key: {{ secret "/secrets/oidc-issuer.pem" }}
+#     clients:
+#       - client_id: 'gitea'
+#         client_name: 'Gitea'
+#         client_secret: '<per-client secret hash, from the client side>'
+#         public: false
+#         authorization_policy: 'two_factor'
+#         redirect_uris:
+#           - 'https://gitea.example-tailnet.ts.net/user/oauth2/authelia/callback'
+#         scopes: ['openid', 'profile', 'email', 'groups']
+#         userinfo_signed_response_alg: 'none'
+# ---------------------------------------------------------------------------

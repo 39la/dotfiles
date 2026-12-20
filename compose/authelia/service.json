@@ -1,0 +1,47 @@
+{
+  "backup": {
+    "class": "filesystem",
+    "consistency": "unverified",
+    "paths": [
+      "/data/apps/authelia"
+    ],
+    "restore": "unverified",
+    "status": "unconfigured"
+  },
+  "name": "authelia",
+  "networks": [],
+  "protectedStatePaths": [],
+  "secrets": [
+    {
+      "name": "session-secret",
+      "env": "AUTHELIA_SESSION_SECRET"
+    },
+    {
+      "name": "storage-encryption-key",
+      "env": "AUTHELIA_STORAGE_ENCRYPTION_KEY"
+    },
+    {
+      "name": "reset-password-jwt-secret",
+      "env": "AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET"
+    },
+    {
+      "name": "oidc-hmac-secret",
+      "env": "AUTHELIA_IDENTITY_PROVIDERS_OIDC_HMAC_SECRET"
+    }
+  ],
+  "statePaths": [
+    "/data/apps/authelia"
+  ],
+  "tailnet": [
+    {
+      "httpsPort": 443,
+      "target": "http://127.0.0.1:9091"
+    }
+  ],
+  "tmpfiles": [
+    "d /data/apps/authelia 0755 root root -",
+    "d /data/apps/authelia/data 0755 root root -",
+    "d /data/apps/authelia/secrets 0700 root root -"
+  ],
+  "volumes": []
+}

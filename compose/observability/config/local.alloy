@@ -1,0 +1,312 @@
+declare "pipeline" {
+	argument "metrics_output" { }
+
+	argument "metrics_output_gc" { }
+
+	argument "logs_output" { }
+
+	argument "traces_output" { }
+
+	argument "profiles_output" { }
+
+	discovery.docker "linux" {
+		host = "tcp://docker-socket-proxy:2375"
+	}
+
+	discovery.relabel "docker" {
+		targets = discovery.docker.linux.targets
+
+		rule {
+			source_labels = ["__meta_docker_container_name"]
+			regex         = "/(.*)"
+			target_label  = "container"
+		}
+
+		rule {
+			target_label = "host"
+			replacement  = sys.env("HOST_NAME")
+		}
+
+		rule {
+			source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+			target_label  = "project"
+		}
+
+		rule {
+			source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+			target_label  = "service_name"
+		}
+	}
+
+	loki.source.docker "default" {
+		host       = "tcp://docker-socket-proxy:2375"
+		targets    = discovery.relabel.docker.output
+		forward_to = [loki.process.docker.receiver, otelcol.receiver.loki.docker.receiver]
+	}
+
+	loki.process "docker" {
+		forward_to = [loki.write.local.receiver]
+	}
+
+	loki.write "local" {
+		endpoint {
+			url = "http://victorialogs:9428/insert/loki/api/v1/push?_stream_fields=host,project,service_name,container"
+		}
+	}
+
+	// Docker の Loki ログを OTLP Logs に変換する。VictoriaLogs への経路は上記のまま残す。
+	otelcol.receiver.loki "docker" {
+		output {
+			logs = [argument.logs_output.value]
+		}
+	}
+
+	// OTLP は VictoriaTraces へ常に送り、同じ入力を試用先へ分配する。
+	otelcol.receiver.otlp "default" {
+		grpc {
+			endpoint = "0.0.0.0:4317"
+		}
+
+		http {
+			endpoint = "0.0.0.0:4318"
+		}
+
+		output {
+			metrics = [argument.metrics_output.value]
+			logs    = [argument.logs_output.value]
+			traces  = array.concat([otelcol.exporter.otlphttp.victoriatraces.input], [argument.traces_output.value])
+		}
+	}
+
+	otelcol.exporter.otlphttp "victoriatraces" {
+		client {
+			endpoint = "http://victoriatraces:10428"
+
+			tls {
+				insecure = true
+			}
+		}
+
+		traces_endpoint = "http://victoriatraces:10428/insert/opentelemetry/v1/traces"
+	}
+
+	// Metrics hub scrape (Alloy hub migration, 2026-11-25): the single collection
+	// point for all metrics. 15s (same resolution as the former VictoriaMetrics
+	// scrape.yaml) and fan-out from here: (a) hub_local relabel -> remote_write to
+	// local VictoriaMetrics at full fidelity, (b) trial_metrics relabel (shared
+	// curated allowlist) -> OTLP to New Relic / Datadog, plus the trial_gc
+	// duplicate scrape at 60s -> same allowlist -> Grafana Cloud only
+	// (DPM billing, 2026-11-28).
+	// job_name stays "observability_trial" so the external OTLP scope is
+	// unchanged; the local branch rewrites job from service_name to the
+	// historical scrape.yaml job names.
+	prometheus.scrape "trial" {
+		job_name = "observability_trial"
+		targets  = [
+			{"__address__" = "alloy:12345", "service_name" = "alloy"},
+			{"__address__" = "node-exporter:9100", "service_name" = "node"},
+			{"__address__" = "minecraft:19565", "service_name" = "minecraft"},
+			{"__address__" = "victoriametrics:8428", "service_name" = "victoriametrics"},
+			{"__address__" = "cadvisor:8080", "service_name" = "cadvisor"},
+			{"__address__" = "victorialogs:9428", "service_name" = "victorialogs"},
+			{"__address__" = "victoriatraces:10428", "service_name" = "victoriatraces"},
+			{"__address__" = "pyroscope:4040", "service_name" = "pyroscope"},
+			{"__address__" = "router:9182", "service_name" = "mc-router"},
+			{"__address__" = "vmauth:8427", "service_name" = "vmauth"},
+			{"__address__" = "vmalert-metrics:8880", "service_name" = "vmalert-metrics"},
+			{"__address__" = "vmalert-logs:8880", "service_name" = "vmalert-logs"},
+			{"__address__" = "cloudflare-exporter:8080", "service_name" = "cloudflare-exporter"},
+			{"__address__" = "tailscale-exporter:9250", "service_name" = "tailscale-exporter"},
+			{"__address__" = "grafana:3000", "service_name" = "grafana"},
+			{"__address__" = "uptime-kuma:3001", "service_name" = "uptime-kuma"},
+			{"__address__" = "beyla-phase2:8999", "service_name" = "beyla-pocket-id"},
+		]
+		scrape_interval = "15s"
+		forward_to      = [prometheus.relabel.hub_local.receiver, prometheus.relabel.trial_metrics.receiver]
+	}
+
+	// Local branch of the hub: restore the historical job label (from the
+	// target service_name) and drop service_name so the label set written to
+	// VictoriaMetrics is identical to the former direct scrape.yaml series.
+	// Parallel verification (Phase A, release cfcb75c, 2026-11-25): hub series
+	// written with route="alloy_hub_verify" matched the direct scrape within
+	// 0.1-0.8% per job in a clean 2m window (residual = synthetic scrape_*
+	// series naming). Phase B (this change): scrape.yaml is emptied and this
+	// branch is the sole local metrics path.
+	prometheus.relabel "hub_local" {
+		forward_to = [prometheus.remote_write.local.receiver]
+
+		rule {
+			source_labels = ["service_name"]
+			target_label  = "job"
+		}
+
+		rule {
+			action = "labeldrop"
+			regex  = "service_name"
+		}
+	}
+
+
+	// Track C (2026-11-24 管理人決定): 外部3宛先 (Grafana Cloud / New Relic / Datadog) は
+	// 共通の curated allowlist で広く共有する。制御点はこの relabel と trial scrape の
+	// targets のみで、宛先別モジュールに追加の allowlist は置かない (同一スコープ保証)。
+	// 全 *_bucket は一律 drop (ヒストグラムは _sum/_count と trace で代替)。
+	// cadvisor はコア系列のみ、pyroscope は go/process/up のみに絞り、Grafana Cloud Free の
+	// 課金系列 10k に対して実測で 8-9k 系列程度に収める。
+	prometheus.relabel "trial_metrics" {
+		forward_to = [otelcol.receiver.prometheus.trial.receiver]
+
+		rule {
+			source_labels = ["__name__"]
+			regex         = ".*_bucket"
+			action        = "drop"
+		}
+
+		rule {
+			source_labels = ["__name__"]
+			regex         = "^(up|systemd_failed_unit_count|process_.*|go_.*|node_.*|alloy_.*|otelcol_.*|vm_.*|vl_.*|vt_.*|vmalert_.*|vmauth_.*|tailscale_.*|cloudflare_.*|monitor_.*|probe_.*|mc_server_.*|jvm_.*|http_server_.*|http_client_.*|beyla_.*|grafana_(http|api|datasource|alerting|stat)_.*|container_(cpu_usage_seconds_total|cpu_cfs_periods_total|cpu_cfs_throttled_periods_total|cpu_cfs_throttled_seconds_total|memory_usage_bytes|memory_working_set_bytes|memory_rss|memory_cache|memory_swap|memory_max_usage_bytes|memory_failcnt|network_receive_bytes_total|network_transmit_bytes_total|network_receive_packets_total|network_transmit_packets_total|fs_usage_bytes|fs_limit_bytes))$"
+			action        = "keep"
+		}
+	}
+
+	otelcol.receiver.prometheus "trial" {
+		output {
+			metrics = [argument.metrics_output.value]
+		}
+	}
+
+	// Grafana Cloud 専用 scrape (2026-11-28): trial と同一 targets / job_name /
+	// allowlist のまま scrape_interval だけを 60s に落とした複製。
+	// GC の課金系列は DPM 基準 (含まれるのは 1 DPM/系列) のため、15s のままだと
+	// billable が active の約4倍になる。送る系列の種類は変えず、点の数だけを
+	// 1/4 にする。local (15s 全量) と New Relic / Datadog (15s) は trial 側で不変。
+	// targets と job_name は trial と同期させること。
+	prometheus.scrape "trial_gc" {
+		job_name = "observability_trial"
+		targets  = [
+			{"__address__" = "alloy:12345", "service_name" = "alloy"},
+			{"__address__" = "node-exporter:9100", "service_name" = "node"},
+			{"__address__" = "minecraft:19565", "service_name" = "minecraft"},
+			{"__address__" = "victoriametrics:8428", "service_name" = "victoriametrics"},
+			{"__address__" = "cadvisor:8080", "service_name" = "cadvisor"},
+			{"__address__" = "victorialogs:9428", "service_name" = "victorialogs"},
+			{"__address__" = "victoriatraces:10428", "service_name" = "victoriatraces"},
+			{"__address__" = "pyroscope:4040", "service_name" = "pyroscope"},
+			{"__address__" = "router:9182", "service_name" = "mc-router"},
+			{"__address__" = "vmauth:8427", "service_name" = "vmauth"},
+			{"__address__" = "vmalert-metrics:8880", "service_name" = "vmalert-metrics"},
+			{"__address__" = "vmalert-logs:8880", "service_name" = "vmalert-logs"},
+			{"__address__" = "cloudflare-exporter:8080", "service_name" = "cloudflare-exporter"},
+			{"__address__" = "tailscale-exporter:9250", "service_name" = "tailscale-exporter"},
+			{"__address__" = "grafana:3000", "service_name" = "grafana"},
+			{"__address__" = "uptime-kuma:3001", "service_name" = "uptime-kuma"},
+			{"__address__" = "beyla-phase2:8999", "service_name" = "beyla-pocket-id"},
+		]
+		scrape_interval = "60s"
+		forward_to      = [prometheus.relabel.trial_metrics_gc.receiver]
+	}
+
+	// trial_metrics と同一の allowlist (宛先別にスコープを変えないための複製)。
+	// allowlist を変更するときは trial_metrics と trial_metrics_gc の両方を直すこと。
+	prometheus.relabel "trial_metrics_gc" {
+		forward_to = [otelcol.receiver.prometheus.trial_gc.receiver]
+
+		rule {
+			source_labels = ["__name__"]
+			regex         = ".*_bucket"
+			action        = "drop"
+		}
+
+		rule {
+			source_labels = ["__name__"]
+			regex         = "^(up|systemd_failed_unit_count|process_.*|go_.*|node_.*|alloy_.*|otelcol_.*|vm_.*|vl_.*|vt_.*|vmalert_.*|vmauth_.*|tailscale_.*|cloudflare_.*|monitor_.*|probe_.*|mc_server_.*|jvm_.*|http_server_.*|http_client_.*|beyla_.*|grafana_(http|api|datasource|alerting|stat)_.*|container_(cpu_usage_seconds_total|cpu_cfs_periods_total|cpu_cfs_throttled_periods_total|cpu_cfs_throttled_seconds_total|memory_usage_bytes|memory_working_set_bytes|memory_rss|memory_cache|memory_swap|memory_max_usage_bytes|memory_failcnt|network_receive_bytes_total|network_transmit_bytes_total|network_receive_packets_total|network_transmit_packets_total|fs_usage_bytes|fs_limit_bytes))$"
+			action        = "keep"
+		}
+	}
+
+	otelcol.receiver.prometheus "trial_gc" {
+		output {
+			metrics = [argument.metrics_output_gc.value]
+		}
+	}
+
+	pyroscope.write "local" {
+		endpoint {
+			url = "http://pyroscope:4040"
+		}
+
+		external_labels = {
+			host = sys.env("HOST_NAME"),
+		}
+	}
+
+	pyroscope.ebpf "containers" {
+		forward_to = array.concat([pyroscope.write.local.receiver], argument.profiles_output.value)
+		targets    = discovery.relabel.docker.output
+	}
+	// --- Blackbox probes of our own endpoints (expansion #7, 2026-11-24).
+	// Alloy's built-in blackbox exporter; results are remote-written to the
+	// local VictoriaMetrics only (not part of the external canary).
+	prometheus.remote_write "local" {
+		endpoint {
+			url = "http://victoriametrics:8428/api/v1/write"
+		}
+	}
+
+	prometheus.exporter.blackbox "public" {
+		config_file = "/etc/alloy/config/blackbox.yml"
+
+		target {
+			name    = "auth-wellknown"
+			address = "https://auth.example-tailnet.ts.net/.well-known/openid-configuration"
+			module  = "http_2xx"
+		}
+
+		target {
+			name    = "grafana-health"
+			address = "https://grafana.example-tailnet.ts.net/api/health"
+			module  = "http_2xx"
+		}
+
+		target {
+			name    = "alloy-healthy"
+			address = "https://alloy.example-tailnet.ts.net/-/healthy"
+			module  = "http_2xx"
+		}
+
+		target {
+			name    = "grafana-cloud-health"
+			address = "https://nand.grafana.net/api/health"
+			module  = "http_2xx"
+		}
+
+		target {
+			name    = "minecraft-tcp"
+			address = "mc.saqu.la:25565"
+			module  = "tcp_connect"
+		}
+	}
+
+	discovery.relabel "blackbox" {
+		targets = prometheus.exporter.blackbox.public.targets
+
+		rule {
+			source_labels = ["__param_target"]
+			target_label  = "probe_target"
+		}
+
+		rule {
+			source_labels = ["__param_module"]
+			target_label  = "probe_module"
+		}
+	}
+
+	prometheus.scrape "blackbox" {
+		targets         = discovery.relabel.blackbox.output
+		forward_to      = [prometheus.remote_write.local.receiver]
+		job_name        = "blackbox"
+		scrape_interval = "60s"
+		scrape_timeout  = "30s"
+	}
+}

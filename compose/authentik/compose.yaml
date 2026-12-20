@@ -1,0 +1,62 @@
+services:
+  postgresql:
+    image: docker.io/library/postgres:16-alpine
+    restart: unless-stopped
+    env_file:
+      - ${SECRET_ENV_FILE}
+    environment:
+      POSTGRES_DB: authentik
+      POSTGRES_USER: authentik
+    volumes:
+      - /data/apps/authentik/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -d authentik -U authentik"]
+      start_period: 20s
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  server:
+    image: ghcr.io/goauthentik/server:2026.8.6
+    command: server
+    restart: unless-stopped
+    env_file:
+      - ${PUBLIC_ENV_FILE}
+      - ${SECRET_ENV_FILE}
+    environment:
+      AUTHENTIK_POSTGRESQL__HOST: postgresql
+      AUTHENTIK_POSTGRESQL__NAME: authentik
+      AUTHENTIK_POSTGRESQL__USER: authentik
+    shm_size: 512mb
+    volumes:
+      - /data/apps/authentik/data:/data
+      - /data/apps/authentik/custom-templates:/templates
+    ports:
+      # HTTP only: TLS is terminated by Tailscale Serve (see service.json).
+      # The internal HTTPS port 9443 is intentionally not published.
+      - 127.0.0.1:9000:9000
+    depends_on:
+      postgresql:
+        condition: service_healthy
+  worker:
+    image: ghcr.io/goauthentik/server:2026.8.6
+    command: worker
+    restart: unless-stopped
+    user: root
+    env_file:
+      - ${PUBLIC_ENV_FILE}
+      - ${SECRET_ENV_FILE}
+    environment:
+      AUTHENTIK_POSTGRESQL__HOST: postgresql
+      AUTHENTIK_POSTGRESQL__NAME: authentik
+      AUTHENTIK_POSTGRESQL__USER: authentik
+    shm_size: 512mb
+    volumes:
+      - /data/apps/authentik/data:/data
+      - /data/apps/authentik/certs:/certs
+      - /data/apps/authentik/custom-templates:/templates
+      # NOTE: upstream mounts /var/run/docker.sock here for automatic
+      # outpost deployment. Deliberately NOT mounted (root-equivalent);
+      # add it only if managed outposts become necessary.
+    depends_on:
+      postgresql:
+        condition: service_healthy

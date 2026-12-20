@@ -1,0 +1,43 @@
+{
+  "backup": {
+    "class": "filesystem",
+    "consistency": "unverified",
+    "paths": [
+      "/data/apps/auth"
+    ],
+    "restore": "unverified",
+    "status": "unconfigured"
+  },
+  "name": "pocket-id",
+  "networks": [
+    "observability"
+  ],
+  "protectedStatePaths": [],
+  "secrets": [
+    {
+      "name": "encryption-key",
+      "env": "ENCRYPTION_KEY",
+      "generated": "/data/apps/auth/encryption-key"
+    },
+    {
+      "name": "static-api-key",
+      "env": "STATIC_API_KEY",
+      "generated": "ephemeral"
+    }
+  ],
+  "statePaths": [
+    "/data/apps/auth"
+  ],
+  "tailnet": [
+    {
+      "serviceName": "auth",
+      "httpsPort": 443,
+      "target": "http://127.0.0.1:1411"
+    }
+  ],
+  "tmpfiles": [
+    "d /data/apps/auth 0755 root root -",
+    "d /data/apps/auth/data 0755 root root -"
+  ],
+  "volumes": []
+}

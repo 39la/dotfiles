@@ -1,0 +1,72 @@
+declare "pipeline" {
+	argument "enabled" { }
+
+	argument "endpoint" { }
+
+	argument "token" { }
+
+	otelcol.processor.filter "oci_monitoring" {
+		error_mode = "silent"
+
+		metric_conditions {
+			context    = "datapoint"
+			conditions = [
+				"not " + string.format("%t", argument.enabled.value == "true" && argument.token.value != "" && argument.token.value != "disabled" && argument.endpoint.value != "" && argument.endpoint.value != "http://127.0.0.1:9"),
+				`not IsMatch("` + argument.endpoint.value + `", "^https://[^/?#]+/20200101/observations/metric[?]dataFormat=otlp-metric&dataFormatVersion=1$")`,
+				`attributes["job"] != "observability_trial"`,
+				`not (attributes["service_name"] == "alloy" or attributes["service_name"] == "node-exporter" or attributes["service_name"] == "minecraft")`,
+			]
+		}
+
+		output {
+			metrics = [otelcol.processor.batch.oci_monitoring.input]
+		}
+	}
+
+	otelcol.processor.batch "oci_monitoring" {
+		timeout             = "60s"
+		send_batch_size     = 200
+		send_batch_max_size = 400
+
+		output {
+			metrics = [otelcol.exporter.otlphttp.oci_monitoring.input]
+		}
+	}
+
+	// OCI APM の OTLP metrics intake は Authorization: dataKey <key> を要求する。
+	// これは OCI Monitoring native API の request signing exporter ではない。
+	otelcol.auth.bearer "oci_monitoring" {
+		token  = argument.token.value
+		header = "Authorization"
+		scheme = "dataKey"
+	}
+
+	otelcol.exporter.otlphttp "oci_monitoring" {
+		client {
+			endpoint = "http://127.0.0.1:9"
+			auth     = otelcol.auth.bearer.oci_monitoring.handler
+			timeout  = "10s"
+		}
+
+		// OCI は標準の /v1/metrics ではなく、この完全な metrics URL を使う。
+		metrics_endpoint = argument.endpoint.value
+
+		retry_on_failure {
+			enabled          = true
+			initial_interval = "5s"
+			max_interval     = "30s"
+			max_elapsed_time = "2m"
+		}
+
+		sending_queue {
+			enabled           = true
+			block_on_overflow = false
+			num_consumers     = 1
+			queue_size        = 64
+		}
+	}
+
+	export "metrics" {
+		value = otelcol.processor.filter.oci_monitoring.input
+	}
+}

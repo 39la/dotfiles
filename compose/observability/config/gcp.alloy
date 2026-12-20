@@ -1,0 +1,173 @@
+declare "pipeline" {
+	argument "enabled" { }
+
+	argument "project" { }
+
+	argument "log_endpoint" { }
+
+	argument "log_name" { }
+
+	argument "trace_endpoint" { }
+
+	// googlecloud exporter は起動時に ADC を解決するため、OFF 時は component 自体を生成しない。
+	// false 以外の値も明示的な "true" でなければ disabled module を選ぶ。
+	import.string "selected" {
+		content = {
+			"false" = `
+declare "sink" {
+	argument "project" {}
+	argument "log_endpoint" {}
+	argument "log_name" {}
+	argument "trace_endpoint" {}
+
+	otelcol.processor.filter "disabled" {
+		error_mode = "silent"
+
+		log_conditions {
+			context    = "resource"
+			conditions = ["true"]
+		}
+
+		trace_conditions {
+			context    = "resource"
+			conditions = ["true"]
+		}
+
+		output {
+			logs   = []
+			traces = []
+		}
+	}
+
+	export "input" {
+		value = otelcol.processor.filter.disabled.input
+	}
+}
+`,
+			"true" = `
+declare "sink" {
+	argument "project" {}
+	argument "log_endpoint" {}
+	argument "log_name" {}
+	argument "trace_endpoint" {}
+
+	// Community component。Compose の run/validate は community flag を有効にしている。
+	otelcol.exporter.googlecloud "gcp" {
+		project = argument.project.value
+
+		log {
+			endpoint         = argument.log_endpoint.value
+			default_log_name = argument.log_name.value
+			compression      = "gzip"
+
+			// MonitoredResource に使われない属性も bounded な label 集合として保持する。
+			resource_filters = [
+				{regex = "^(service[.]name|service[.]namespace|deployment[.]environment[.]name|host[.]name|cloud[.]provider|cloud[.]region|container[.]name|compose[.]project)$"},
+			]
+		}
+
+		trace {
+			endpoint = argument.trace_endpoint.value
+		}
+
+		// destination 専用の bounded memory queue。満杯時は upstream を block せず drop し得る。
+		// pinned Alloy の googlecloud wrapper は retry_on_failure block を公開しないため、
+		// 現行の exporter/client の transient retry とこの queue の timeout を使う。
+		sending_queue {
+			enabled           = true
+			block_on_overflow = false
+			wait_for_result   = false
+			num_consumers     = 1
+			queue_size        = 128
+			sizer             = "requests"
+		}
+	}
+
+	export "input" {
+		value = otelcol.exporter.googlecloud.gcp.input
+	}
+}
+`,
+		}[string.format("%t", argument.enabled.value == "true")]
+	}
+
+	selected.sink "gcp" {
+		project        = argument.project.value
+		log_endpoint   = argument.log_endpoint.value
+		log_name       = argument.log_name.value
+		trace_endpoint = argument.trace_endpoint.value
+	}
+
+	// GCP へ出す Logs/Traces を destination 内でも bounded canary に制限する。
+	// local VictoriaLogs/VictoriaTraces はこの filter より前に独立して分岐している。
+	otelcol.processor.filter "gcp_canary" {
+		error_mode = "silent"
+
+		log_conditions {
+			context    = "log"
+			conditions = [
+				`not (log.attributes["service_name"] == "alloy" or log.attributes["service_name"] == "grafana" or log.attributes["service_name"] == "minecraft")`,
+			]
+		}
+
+		trace_conditions {
+			context    = "resource"
+			conditions = [
+				`not (resource.attributes["service.name"] == "alloy" or resource.attributes["service.name"] == "telemetrygen")`,
+			]
+		}
+
+		output {
+			logs   = [otelcol.processor.transform.gcp_resource.input]
+			traces = [otelcol.processor.transform.gcp_resource.input]
+		}
+	}
+
+	// 非 GCP host は generic_node/generic_task に写像される。project は明示し、
+	// Docker log の bounded 属性を標準 resource 属性へ持ち上げて検索可能にする。
+	otelcol.processor.transform "gcp_resource" {
+		error_mode = "ignore"
+
+		log_statements {
+			context    = "log"
+			statements = [
+				`set(resource.attributes["gcp.project.id"], "` + argument.project.value + `")`,
+				`set(resource.attributes["service.name"], log.attributes["service_name"]) where log.attributes["service_name"] != nil`,
+				`set(resource.attributes["container.name"], log.attributes["container"]) where log.attributes["container"] != nil`,
+				`set(resource.attributes["compose.project"], log.attributes["project"]) where log.attributes["project"] != nil`,
+			]
+		}
+
+		trace_statements {
+			context    = "resource"
+			statements = [
+				`set(resource.attributes["gcp.project.id"], "` + argument.project.value + `")`,
+			]
+		}
+
+		output {
+			logs   = [otelcol.processor.batch.gcp.input]
+			traces = [otelcol.processor.batch.gcp.input]
+		}
+	}
+
+	// GCP だけの batch。別 destination の queue/backpressure と共有しない。
+	otelcol.processor.batch "gcp" {
+		timeout             = "5s"
+		send_batch_size     = 200
+		send_batch_max_size = 400
+
+		output {
+			logs   = [selected.sink.gcp.input]
+			traces = [selected.sink.gcp.input]
+		}
+	}
+
+	export "logs" {
+		value = otelcol.processor.filter.gcp_canary.input
+	}
+
+	export "traces" {
+		value = otelcol.processor.filter.gcp_canary.input
+	}
+}

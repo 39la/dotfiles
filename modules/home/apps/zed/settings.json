@@ -1,0 +1,252 @@
+// Zed settings
+//
+// For information on how to configure Zed, see the Zed
+// documentation: https://zed.dev/docs/configuring-zed
+//
+// To see all of Zed's default settings without changing your
+// custom settings, run `zed: open default settings` from the
+// command palette (cmd-shift-p / ctrl-shift-p)
+{
+  "diff_view_style": "split",
+  "edit_predictions": {
+    "allow_data_collection": "no"
+  },
+  "gutter": {
+    "min_line_number_digits": 6
+  },
+  "excerpt_context_lines": 2,
+  "outline_panel": {
+    "dock": "left"
+  },
+  "agent": {
+    "tool_permissions": {
+      "default": "allow",
+      "tools": {}
+    },
+    "expand_terminal_card": false,
+    "favorite_models": [],
+    "model_parameters": [],
+    "expand_edit_card": false
+  },
+  "cli_default_open_behavior": "existing_window",
+  "auto_install_extensions": {
+    "iceberg": true,
+    "catppuccin-icons": true
+  },
+  "ssh_connections": [
+    {
+      "host": "oci-arm",
+      "args": [],
+      "projects": [
+        {
+          "paths": [
+            "/home/example"
+          ]
+        }
+      ]
+    }
+  ],
+  "file_scan_exclusions": [
+    // 基本 / macos
+    "**/.git",
+    "**/.jj",
+    "**/.DS_Store",
+
+    // Python
+    "**/.venv",
+    "**/.ruff_cache",
+    "**/.pytest_cache",
+    "**/__pycache__",
+
+    // nix
+    "**/.direnv",
+    "**/.devenv",
+  ],
+
+  // 見た目周り
+  "git_panel": {
+    "group_by": "status",
+    "tree_view": true
+  },
+  "ui_font_size": 16.0,
+  "buffer_font_size": 15,
+  "theme": {
+    "mode": "dark",
+    "light": "Catppuccin Latte",
+    "dark": "Iceberg",
+  },
+  "wrap_guides": [72, 79, 99, 119],
+  "terminal": {
+    "font_size": 13.0,
+    "font_family": "PlemolJP35 Console NF" // Maple Mono NF CN
+  },
+  "buffer_line_height": {
+    "custom": 1.399999976158142
+  },
+  "icon_theme": {
+    "mode": "dark",
+    "light": "Zed (Default)",
+    "dark": "Zed (Default)"
+  },
+  "buffer_font_family": "PlemolJP Console NF",
+
+  // "colorize_brackets": true,
+  "indent_guides": {
+    "background_coloring": "disabled",
+    "coloring": "indent_aware"
+  },
+  "minimap": {
+    "max_width_columns": 80,
+    "show": "auto"
+  },
+
+  // vim周り
+  "vim_mode": true,
+  "vim": {
+    "use_system_clipboard": "always"
+    // "use_smartcase_find": ""
+  },
+  "relative_line_numbers": "wrapped",
+  "base_keymap": "Atom",
+
+  // 言語関連
+  "lsp": {
+    "oxlint": {
+      "initialization_options": {
+        "settings": {
+          "run": "onType",
+          "fixKind": "safe_fix"
+        }
+      }
+    },
+    "oxfmt": {
+      "initialization_options": {
+        "settings": {
+          "fmt.configPath": "./vite.config.ts",
+          "run": "onSave"
+        }
+      }
+    },
+    "typescript-ls": {
+      "binary": {
+        "path": "/Users/example/.bun/bin/tsrs",
+        "arguments": ["--lsp", "--stdio"]
+      }
+    }
+  },
+  "languages": {
+    "Python": {
+      "language_servers": ["!basedpyright", "ty", "ruff"],
+    },
+    "Rust": {
+      "language_servers": ["rust-glancer", "!rust-analyzer"]
+    },
+    "JavaScript": {
+      "language_servers": ["!vtsls", "!typescript-language-server", "typescript-ls"],
+      "prettier": {
+        "allowed": false
+      },
+      "formatter": [
+        {
+          "language_server": {
+            "name": "oxfmt"
+          }
+        },
+        {
+          "code_action": "source.fixAll.oxc"
+        }
+      ]
+    },
+    "JSX": {
+      "language_servers": ["!vtsls", "!typescript-language-server", "typescript-ls"],
+      "prettier": {
+        "allowed": false
+      },
+      "formatter": [
+        {
+          "language_server": {
+            "name": "oxfmt"
+          }
+        }
+      ]
+    },
+    "TypeScript": {
+      "language_servers": ["!vtsls", "!typescript-language-server", "typescript-ls"],
+      "prettier": {
+        "allowed": false
+      },
+      "formatter": [
+        {
+          "language_server": {
+            "name": "oxfmt"
+          }
+        }
+      ]
+    },
+    "TSX": {
+      "language_servers": ["!vtsls", "!typescript-language-server", "typescript-ls"],
+      "prettier": {
+        "allowed": false
+      },
+      "formatter": [
+        {
+          "language_server": {
+            "name": "oxfmt"
+          }
+        }
+      ]
+    },
+    "Vue.js": {
+      "language_servers": ["!vtsls", "!typescript-language-server", "typescript-ls"],
+      "prettier": {
+        "allowed": false
+      },
+      "formatter": [
+        {
+          "language_server": {
+            "name": "oxfmt"
+          }
+        }
+      ]
+    }
+  },
+
+  // プライバシー
+  "telemetry": {
+    "diagnostics": false,
+    "metrics": false,
+    "anthropic_retention": false
+  },
+  "proxy": "",
+
+  // AI
+  "disable_ai": false,
+  "language_models": {
+    "opencode": {
+      "show_zen_models": false
+    }
+  },
+  "agent_servers": {
+    "opencode": {
+      "default_config_options": {
+        "effort": "high",
+        "model": "opencode/deepseek-v4.1-flash-free"
+      },
+      "type": "registry"
+    },
+    "pi-acp": {
+      "type": "registry"
+    }
+  },
+
+  // そのほか
+  "instrumentation": {
+    "performance_profiler": {
+      "enabled": false
+    }
+  },
+  "autosave": "on_focus_change",
+  "session": {
+    "trust_all_worktrees": false
+  },
+}

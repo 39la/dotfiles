@@ -1,0 +1,50 @@
+services:
+  warrior:
+    image: atdr.meo.ws/archiveteam/warrior-dockerfile:latest
+    platform: linux/amd64
+    restart: unless-stopped
+    environment:
+      DOWNLOADER: ${ARCHIVETEAM_NICKNAME:?ARCHIVETEAM_NICKNAME is required in config.env}
+      SELECTED_PROJECT: ${ARCHIVETEAM_SELECTED_PROJECT:-auto}
+      CONCURRENT_ITEMS: ${ARCHIVETEAM_CONCURRENT_ITEMS:-3}
+      SHARED_RSYNC_THREADS: ${ARCHIVETEAM_SHARED_RSYNC_THREADS:-20}
+    # 帯域上限 (10Mbps) は Warrior / Docker 本体には無いため、ホスト側の
+    # native tc で当てる。このラベルは tc 適用スクリプトの目印と上限値の記録。
+    labels:
+      warrior.bandwidth-limit: ${ARCHIVETEAM_BANDWIDTH_LIMIT:-10mbps}
+    ports:
+      - 127.0.0.1:8001:8001
+    volumes:
+      - /data/apps/archiveteam-warrior/projects:/home/warrior/projects
+    stop_grace_period: 1m
+    logging:
+      driver: json-file
+      options:
+        max-size: 50m
+    healthcheck:
+      test:
+        - CMD
+        - /home/warrior/data/wget-at
+        - -nv
+        - -t1
+        - http://127.0.0.1:8001/index.html
+        - -O
+        - /dev/null
+      interval: 60s
+      timeout: 15s
+      retries: 5
+      start_period: 2m
+    networks:
+      default:
+        ipv4_address: 172.26.0.2
+# globalping-probe と同じ型: 専用サブネット + masquerade 無効化。
+# egress はホスト側でこのサブネットを crawler プール #1
+# (private 10.42.0.96 / public 203.0.113.11) へ SNAT する。
+networks:
+  default:
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+      com.docker.network.bridge.name: "br-warrior"
+    ipam:
+      config:
+        - subnet: 172.26.0.0/24

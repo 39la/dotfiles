@@ -1,0 +1,430 @@
+services:
+  victoriametrics:
+    image: victoriametrics/victoria-metrics:v1.157.0@sha256:322a7a92fdcc269280e9c38af94c83bc76827a31b792acbc60e44394e7f29c20
+    container_name: victoriametrics
+    restart: unless-stopped
+    user: "10002:10002"
+    command:
+      - -storageDataPath=/victoria-metrics-data
+      - -retentionPeriod=30d
+      - -promscrape.config=/etc/victoriametrics/scrape.yml
+      - -promscrape.config.strictParse=false
+      - -vmalert.proxyURL=http://vmalert-metrics:8880
+      - -httpListenAddr=:8428
+      - -memory.allowedPercent=60
+    ports:
+      - 127.0.0.1:8428:8428
+    volumes:
+      - ./scrape.yaml:/etc/victoriametrics/scrape.yml:ro
+      - /data/apps/observability/victoriametrics/data:/victoria-metrics-data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1:8428/health > /dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks: [observability]
+  victorialogs:
+    image: victoriametrics/victoria-logs:v1.54.0@sha256:ee4e820cac3721f5f5d91641b950c22439593adc4224f9655e5333d5a84c1dfe
+    container_name: victorialogs
+    restart: unless-stopped
+    user: "10003:10003"
+    command:
+      - -storageDataPath=/victoria-logs-data
+      - -retentionPeriod=336h
+      - -httpListenAddr=:9428
+    ports:
+      - 127.0.0.1:9428:9428
+    volumes:
+      - /data/apps/observability/victorialogs/data:/victoria-logs-data
+      - ${OBSERVABILITY_HEALTHCHECK_BIN}:/usr/local/bin/busybox:ro
+    healthcheck:
+      test: [CMD, /usr/local/bin/busybox, wget, -q, -O, /dev/null, 'http://127.0.0.1:9428/health']
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks: [observability]
+  victoriatraces:
+    image: victoriametrics/victoria-traces:v0.13.0@sha256:3018df8f99429d7d3029167ab9f70848bf0a778c31c49dff16c86c7e34759fbd
+    container_name: victoriatraces
+    restart: unless-stopped
+    user: "10004:10004"
+    command:
+      - -storageDataPath=/victoria-traces-data
+      - -retentionPeriod=30d
+      - -httpListenAddr=:10428
+    ports:
+      - 127.0.0.1:10428:10428
+    volumes:
+      - /data/apps/observability/victoriatraces/data:/victoria-traces-data
+      - ${OBSERVABILITY_HEALTHCHECK_BIN}:/usr/local/bin/busybox:ro
+    healthcheck:
+      test: [CMD, /usr/local/bin/busybox, wget, -q, -O, /dev/null, 'http://127.0.0.1:10428/health']
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks: [observability]
+  pyroscope:
+    image: grafana/pyroscope:2.4.4@sha256:288da0b9b73193b5aee0843b6f1f5d033ee697d4afa280efb95de338d1409870
+    container_name: pyroscope
+    restart: unless-stopped
+    command:
+      - -server.http-listen-port=4040
+      - -storage.backend=filesystem
+      - -storage.filesystem.dir=/data/v2/shared
+      - -metastore.data-dir=/data/v2/metastore/data
+      - -metastore.raft.dir=/data/v2/metastore/raft
+      - -compactor.data-dir=/data-compactor
+      - -retention-period=14d
+    ports:
+      - 127.0.0.1:4040:4040
+    volumes:
+      - /data/apps/observability/pyroscope/data:/data
+      - /data/apps/observability/pyroscope/data-compactor:/data-compactor
+      - ${OBSERVABILITY_HEALTHCHECK_BIN}:/usr/local/bin/busybox:ro
+    healthcheck:
+      test: [CMD, /usr/local/bin/busybox, wget, -q, -O, /dev/null, 'http://127.0.0.1:4040/ready']
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks: [observability]
+  grafana:
+    image: grafana/grafana:13.3.1@sha256:0615ec4fbd4072004b7d86b46ded63013a74b7d6eb1119273dd89e8fa25c13cf
+    container_name: grafana
+    restart: unless-stopped
+    environment:
+      GF_SERVER_HTTP_ADDR: 0.0.0.0
+      GF_SERVER_HTTP_PORT: "3000"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_AUTH_PROXY_ENABLED: "true"
+      GF_AUTH_PROXY_HEADER_NAME: Tailscale-User-Login
+      GF_AUTH_PROXY_HEADER_PROPERTY: username
+      GF_AUTH_PROXY_AUTO_SIGN_UP: "true"
+      GF_AUTH_PROXY_HEADERS: "Email:Tailscale-User-Login Name:Tailscale-User-Name"
+      GF_AUTH_PROXY_WHITELIST: "127.0.0.1, ::1, 172.16.0.0/12"
+      GF_USERS_AUTO_ASSIGN_ORG_ROLE: Viewer
+      GF_PLUGINS_DISABLE_PLUGINS: grafana-lokiexplore-app,grafana-exploretraces-app,grafana-metricsdrilldown-app,elasticsearch
+      GF_PLUGINS_PREINSTALL_SYNC: victoriametrics-logs-datasource@0.29.0,oci-metrics-datasource@6.5.6
+    ports:
+      - 127.0.0.1:3002:3000
+    volumes:
+      - /data/apps/observability/grafana/data:/var/lib/grafana
+      - ${GRAFANA_ALERT_RULES}:/etc/grafana/provisioning/alerting/platform-alerts.json:ro
+      - ./grafana/dashboards.yaml:/etc/grafana/provisioning/dashboards/platform.yaml:ro
+      - ./grafana/datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yml:ro
+      - ./grafana/dashboards:/etc/grafana/provisioning/dashboards/content:ro
+      - /data/apps/observability/grafana/secrets/gcp-monitoring-sa-key.pem:/run/secrets/gcp-monitoring-sa-key.pem:ro
+    depends_on:
+      victorialogs:
+        condition: service_healthy
+      victoriametrics:
+        condition: service_healthy
+      vmauth:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD-SHELL, "curl --fail --silent http://127.0.0.1:3000/api/health >/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    networks: [observability]
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: node-exporter
+    restart: unless-stopped
+    command:
+      - --path.rootfs=/host
+      - --collector.textfile.directory=/var/lib/node-exporter/textfile
+      - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run|var/lib/docker/.+|data/docker/.+)($$|/)
+    pid: host
+    volumes:
+      - /:/host:ro,rslave
+      # host 側の tor-metrics / tor-onionoo timer が書き出す。
+      - /var/lib/node-exporter/textfile:/var/lib/node-exporter/textfile:ro
+    networks: [observability]
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:latest
+    container_name: cadvisor
+    restart: unless-stopped
+    privileged: true
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+      - /data/docker:/data/docker:ro
+      - /dev/disk:/dev/disk:ro
+    networks: [observability]
+  docker-socket-proxy:
+    image: tecnativa/docker-socket-proxy@sha256:be1ac64f33bd82043beb504822a17ba6b71668ea1ad7cf51a9a01d27bb7ab047
+    container_name: docker-socket-proxy
+    restart: unless-stopped
+    environment:
+      CONTAINERS: "1"
+      EVENTS: "1"
+      INFO: "1"
+      LOG_LEVEL: warning
+      NETWORKS: "1"
+      PING: "1"
+      POST: "0"
+      VERSION: "1"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    read_only: true
+    tmpfs: [/run, /tmp]
+    healthcheck:
+      test: [CMD, wget, --quiet, --spider, 'http://127.0.0.1:2375/_ping']
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    networks: [observability]
+  alloy:
+    image: grafana/alloy:v1.22.0@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189
+    container_name: alloy
+    restart: unless-stopped
+    # pyroscope.ebpf は root 権限と host PID namespace を要求する。
+    user: "0:0"
+    pid: host
+    privileged: true
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    env_file:
+      - ${OBSERVABILITY_CONFIG_ENV_FILE:-/dev/null}
+      - ${OBSERVABILITY_SECRET_ENV_FILE:-/dev/null}
+    environment:
+      HOST_NAME: ${OBSERVABILITY_HOST_NAME}
+      OBSERVABILITY_ENVIRONMENT: ${OBSERVABILITY_ENVIRONMENT:-lab}
+      OBSERVABILITY_CLOUD_PROVIDER: ${OBSERVABILITY_CLOUD_PROVIDER:-oci}
+      OBSERVABILITY_CLOUD_REGION: ${OBSERVABILITY_CLOUD_REGION:-unknown}
+      OBSERVABILITY_SERVICE_NAMESPACE: ${OBSERVABILITY_SERVICE_NAMESPACE:-dotfiles}
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/gcp-observability-credentials.json
+    command:
+      - run
+      - --disable-reporting
+      - --feature.community-components.enabled=true
+      - --stability.level=experimental
+      - --storage.path=/var/lib/alloy
+      - --server.http.listen-addr=0.0.0.0:12345
+      - /etc/alloy/config.alloy
+    ports:
+      - 127.0.0.1:4317:4317
+      - 127.0.0.1:4318:4318
+      - 127.0.0.1:12345:12345
+    volumes:
+      - ./config.alloy:/etc/alloy/config.alloy:ro
+      - ./config:/etc/alloy/config:ro
+      - /data/apps/observability/alloy/data:/var/lib/alloy
+      - /data/apps/observability/alloy/symb-cache:/tmp/symb-cache
+      - ${GCP_OBSERVABILITY_CREDENTIALS_FILE:-/dev/null}:/run/secrets/gcp-observability-credentials.json:ro
+      - /var/log/journal:/var/log/journal:ro
+      - /run/log/journal:/run/log/journal:ro
+      - /sys/kernel/tracing:/sys/kernel/tracing:ro
+      - /sys/kernel/debug:/sys/kernel/debug:ro
+    depends_on:
+      docker-socket-proxy:
+        condition: service_healthy
+      victorialogs:
+        condition: service_healthy
+      victoriatraces:
+        condition: service_started
+      pyroscope:
+        condition: service_started
+    healthcheck:
+      test: [CMD, /bin/alloy, validate, --feature.community-components.enabled=true, --stability.level=experimental, /etc/alloy/config.alloy]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    networks: [observability]
+  vmauth:
+    image: victoriametrics/vmauth:v1.157.0@sha256:f2691155bd12c39153ec26439e5d1b145f3bedc326d6b4c72965b06220f1c092
+    container_name: vmauth
+    restart: unless-stopped
+    command:
+      - -auth.config=/etc/vmauth/auth.yml
+      - -httpListenAddr=:8427
+    ports:
+      - 127.0.0.1:8427:8427
+    volumes:
+      - ./config/vmauth.yml:/etc/vmauth/auth.yml:ro
+      - ${OBSERVABILITY_HEALTHCHECK_BIN}:/usr/local/bin/busybox:ro
+    depends_on:
+      victoriametrics:
+        condition: service_healthy
+      victorialogs:
+        condition: service_healthy
+      victoriatraces:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, /usr/local/bin/busybox, wget, -q, -O, /dev/null, 'http://127.0.0.1:8427/health']
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks: [observability]
+  vmalert-metrics:
+    image: victoriametrics/vmalert:v1.157.0@sha256:c550cfc345a1f3e130a3c78b3f5a910122448c66b3008d9a29eaa0559e9a23dd
+    container_name: vmalert-metrics
+    restart: unless-stopped
+    command:
+      - -datasource.url=http://vmauth:8427/metrics/select
+      - -remoteWrite.url=http://vmauth:8427/metrics/insert
+      - -remoteRead.url=http://vmauth:8427/metrics/select
+      - -rule=/etc/vmalert/metrics.yml
+      - -notifier.blackhole
+      - -httpListenAddr=:8880
+    volumes:
+      - ./config/vmalert:/etc/vmalert:ro
+      - ${OBSERVABILITY_HEALTHCHECK_BIN}:/usr/local/bin/busybox:ro
+    depends_on:
+      vmauth:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, /usr/local/bin/busybox, wget, -q, -O, /dev/null, 'http://127.0.0.1:8880/health']
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks: [observability]
+  vmalert-logs:
+    image: victoriametrics/vmalert:v1.157.0@sha256:c550cfc345a1f3e130a3c78b3f5a910122448c66b3008d9a29eaa0559e9a23dd
+    container_name: vmalert-logs
+    restart: unless-stopped
+    command:
+      - -datasource.url=http://vmauth:8427/logs/
+      - -remoteWrite.url=http://vmauth:8427/metrics/insert
+      - -rule=/etc/vmalert/logs.yml
+      - -httpListenAddr=:8880
+    volumes:
+      - ./config/vmalert:/etc/vmalert:ro
+      - ${OBSERVABILITY_HEALTHCHECK_BIN}:/usr/local/bin/busybox:ro
+    depends_on:
+      vmauth:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, /usr/local/bin/busybox, wget, -q, -O, /dev/null, 'http://127.0.0.1:8880/health']
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks: [observability]
+  # --- Enabled 2026-11-23 (dashboard redesign follow-up): bundle secret
+  # "cloudflare-api-token" exists and the image is pinned by digest.
+  cloudflare-exporter:
+    image: ghcr.io/lablabs/cloudflare-exporter@sha256:9b7cf4655d7c28158f6d3b8b18502ac391ae7eeb3acf7dfc0feadcd14074851a
+    container_name: cloudflare-exporter
+    restart: unless-stopped
+    env_file:
+      - ${OBSERVABILITY_CONFIG_ENV_FILE:-/dev/null}
+      - ${OBSERVABILITY_SECRET_ENV_FILE:-/dev/null}
+    environment:
+      # CF_API_TOKEN is supplied via the secret env file; CF_ZONES takes zone IDs.
+      FREE_TIER: "true"
+      CF_ZONES: ${CLOUDFLARE_ZONES:-847ba8e1565383f390dd8e67d0b15e41,7162195e989ddbf1f65df442508799ac}
+    ports:
+      - 127.0.0.1:8081:8080
+    networks: [observability]
+  # --- Enabled 2026-11-23 (dashboard redesign follow-up): read-only OAuth
+  # client secrets are registered in the bundle secret env file
+  # (TAILSCALE_OAUTH_CLIENT_ID / TAILSCALE_OAUTH_CLIENT_SECRET).
+  tailscale-exporter:
+    # Docker Hub image (no ghcr.io image is published for this exporter).
+    image: adinhodovic/tailscale-exporter@sha256:e65d9d3a5bc3ac3ee12bfdb62960b1918a6e8ecd386bbb8ddef2a68bc2b7eafd
+    container_name: tailscale-exporter
+    restart: unless-stopped
+    env_file:
+      - ${OBSERVABILITY_CONFIG_ENV_FILE:-/dev/null}
+      - ${OBSERVABILITY_SECRET_ENV_FILE:-/dev/null}
+    environment:
+      TAILSCALE_TAILNET: ${TAILSCALE_TAILNET:-}
+    ports:
+      - 127.0.0.1:9251:9250
+    networks: [observability]
+  # --- Enabled 2026-11-24: OCI Audit poller. Instance-principal
+  # ListEvents -> VictoriaLogs (raw event JSON as the log message,
+  # extracted fields for search; raw JSONL archive on the data volume).
+  # The pinned OCI SDK is installed once into the vendor volume by
+  # entrypoint.sh. No OCI credentials are used or stored.
+  oci-audit-poller:
+    image: python:3.13-alpine@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e
+    container_name: oci-audit-poller
+    restart: unless-stopped
+    user: "10005:10005"
+    env_file:
+      - /dev/null
+    environment:
+      OCI_TENANCY_ID:
+      OCI_REGION: ap-osaka-1
+      VL_INSERT_URL: http://victorialogs:9428/insert/jsonline
+      POLL_INTERVAL_SECONDS: "600"
+      BACKFILL_DAYS: "7"
+      PYTHONPATH: /vendor
+      HOME: /tmp
+    volumes:
+      - ./oci-audit:/app:ro
+      - /data/apps/observability/oci-audit-poller/data:/data
+      - /data/apps/observability/oci-audit-poller/vendor:/vendor
+    entrypoint: ["/bin/sh", "/app/entrypoint.sh"]
+    depends_on:
+      victorialogs:
+        condition: service_healthy
+    networks: [observability]
+  # --- Added 2026-11-24 (expansion #8): Docker container events
+  # (create/start/restart/die/oom/kill/destroy) streamed from
+  # docker-socket-proxy into VictoriaLogs. Raw event JSON is the log
+  # message; fields are derived. Stateless by design.
+  docker-events:
+    image: python:3.13-alpine@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e
+    container_name: docker-events
+    restart: unless-stopped
+    user: "10006:10006"
+    environment:
+      DOCKER_PROXY_URL: http://docker-socket-proxy:2375
+      VL_INSERT_URL: http://victorialogs:9428/insert/jsonline
+      HOME: /tmp
+    volumes:
+      - ./docker-events:/app:ro
+    entrypoint: ["/usr/local/bin/python3", "/app/docker_events.py"]
+    depends_on:
+      victorialogs:
+        condition: service_healthy
+      docker-socket-proxy:
+        condition: service_healthy
+    networks: [observability]
+  # --- Enabled 2026-11-25: Cloudflare Workers log poller. Polls the
+  # account-level Workers Observability telemetry/query API with a
+  # read-only token and pushes raw invocation events to Alloy
+  # (loki.source.api) for delivery into the local VictoriaLogs only;
+  # never connected to the external fan-out. Account-scoped: Workers
+  # with observability enabled join automatically, no per-Worker
+  # settings. Raw event JSON is the log message; fields are derived.
+  cf-workers-poller:
+    image: python:3.13-alpine@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e
+    container_name: cf-workers-poller
+    restart: unless-stopped
+    user: "10007:10007"
+    env_file:
+      - ${CF_WORKERS_SECRET_ENV_FILE:-/dev/null}
+    environment:
+      CF_ACCOUNT_ID: ${CF_ACCOUNT_ID:-f1951e895caac3e3bbcc1b5bcfe1d74a}
+      ALLOY_PUSH_URL: http://alloy:3501/loki/api/v1/push
+      POLL_INTERVAL_SECONDS: "300"
+      HOME: /tmp
+    volumes:
+      - ./cf-workers:/app:ro
+      - /data/apps/observability/cf-workers-poller/data:/data
+    entrypoint: ["/bin/sh", "/app/entrypoint.sh"]
+    depends_on:
+      victorialogs:
+        condition: service_healthy
+      alloy:
+        condition: service_healthy
+    networks: [observability]
+networks:
+  observability:
+    external: true
+    name: observability

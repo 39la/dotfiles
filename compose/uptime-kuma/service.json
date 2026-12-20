@@ -1,0 +1,30 @@
+{
+  "name": "uptime-kuma",
+  "statePaths": [
+    "/data/apps/uptime-kuma"
+  ],
+  "protectedStatePaths": [],
+  "networks": [
+    "observability"
+  ],
+  "volumes": [],
+  "tmpfiles": [
+    "d /data/apps/uptime-kuma 0755 root root -",
+    "d /data/apps/uptime-kuma/data 0755 root root -"
+  ],
+  "tailnet": [
+    {
+      "httpsPort": 443,
+      "target": "http://127.0.0.1:3004"
+    }
+  ],
+  "backup": {
+    "status": "unconfigured",
+    "class": "filesystem",
+    "consistency": "unverified",
+    "restore": "unverified",
+    "paths": [
+      "/data/apps/uptime-kuma"
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+/result
+.DS_Store
+
+# neovim configs are standalone git repos, managed independently
+modules/home/editor/neovim/nvim-lazy/
+modules/home/editor/neovim/kickstart.nvim/
+modules/home/editor/neovim/kickstart-nix.nvim/
+modules/home/editor/neovim/kickstart-modular.nvim/
+.age-identity
+/.env
+
+.serena/
+.vscode/
+.direnv/
+.devenv/
+
+# devenv git-hooksが生成するため、repositoryの正本には含めない。
+/.pre-commit-config.yaml
+
+# project固有Skillだけを追跡し、その他のagent作業状態は除外する。
+!/.agents/
+/.agents/*
+!/.agents/skills/
+!/.agents/skills/**
+
+# Secrets: only track encrypted files and config
+/secrets/**
+!/secrets/*.age
+!/secrets/*.pub
+!/secrets/public-keys/
+!/secrets/secrets.nix
+!/secrets/inventory.nix
+!/secrets/README.md
+
+# OpenTofu generated files and local-only backend/variable configuration
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.hcl
+!.tflint.hcl
+# OpenTofu provider locks are tracked per root.
+!terraform/**/.terraform.lock.hcl
+terraform.tfvars
+
+._*
+
+# textlint (bun) の依存解決先
+/node_modules/

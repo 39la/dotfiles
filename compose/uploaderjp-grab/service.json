@@ -1,0 +1,23 @@
+{
+  "name": "uploaderjp-grab",
+  "statePaths": [
+    "/data/apps/uploaderjp-grab"
+  ],
+  "protectedStatePaths": [],
+  "networks": [],
+  "volumes": [],
+  "tmpfiles": [
+    "d /data/apps/uploaderjp-grab 0755 root root -",
+    "d /data/apps/uploaderjp-grab/data 0755 root root -"
+  ],
+  "tailnet": [],
+  "backup": {
+    "status": "unconfigured",
+    "class": "filesystem",
+    "consistency": "unverified",
+    "restore": "unverified",
+    "paths": [
+      "/data/apps/uploaderjp-grab/data"
+    ]
+  }
+}

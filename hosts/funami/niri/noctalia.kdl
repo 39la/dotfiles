@@ -1,0 +1,5 @@
+// Niri with Noctalia. The base compositor configuration stays shared.
+include "config.kdl"
+include "rose-pine.kdl"
+
+spawn-at-startup "noctalia"

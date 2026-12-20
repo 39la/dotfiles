@@ -1,0 +1,47 @@
+{
+  "name": "hermes",
+  "prepareScript": "prepare.sh",
+  "statePaths": [
+    "/data/apps/hermes",
+    "/data/apps/hermes-tailscale"
+  ],
+  "protectedStatePaths": [],
+  "networks": [],
+  "volumes": [],
+  "tmpfiles": [
+    "d /data/apps/hermes 0755 1000 991 -",
+    "d /data/apps/hermes-tailscale 0700 root root -"
+  ],
+  "tailnet": [],
+  "secrets": [
+    {
+      "name": "api-server-key",
+      "env": "API_SERVER_KEY"
+    },
+    {
+      "name": "openrouter-api-key",
+      "env": "OPENROUTER_API_KEY"
+    },
+    {
+      "name": "ts-authkey",
+      "env": "TS_AUTHKEY",
+      "envFile": "TAILSCALE_ENV_FILE",
+      "generated": "ephemeral"
+    },
+    {
+      "name": "dashboard-session-token",
+      "generated": "/data/apps/hermes/dashboard-session-token",
+      "env": "HERMES_DASHBOARD_SESSION_TOKEN"
+    }
+  ],
+  "backup": {
+    "status": "unconfigured",
+    "class": "filesystem",
+    "consistency": "unverified",
+    "restore": "unverified",
+    "paths": [
+      "/data/apps/hermes",
+      "/data/apps/hermes-tailscale"
+    ]
+  }
+}

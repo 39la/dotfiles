@@ -1,0 +1,57 @@
+{
+  "backup": {
+    "class": "database",
+    "consistency": "unverified",
+    "paths": [
+      "/data/apps/authentik"
+    ],
+    "restore": "unverified",
+    "status": "unconfigured"
+  },
+  "name": "authentik",
+  "networks": [],
+  "protectedStatePaths": [],
+  "secrets": [
+    {
+      "name": "postgres-password",
+      "env": "POSTGRES_PASSWORD"
+    },
+    {
+      "name": "postgres-password",
+      "env": "AUTHENTIK_POSTGRESQL__PASSWORD"
+    },
+    {
+      "name": "postgres-password",
+      "env": "PG_PASS"
+    },
+    {
+      "name": "authentik-secret-key",
+      "env": "AUTHENTIK_SECRET_KEY"
+    },
+    {
+      "name": "bootstrap-password",
+      "env": "AUTHENTIK_BOOTSTRAP_PASSWORD"
+    },
+    {
+      "name": "bootstrap-email",
+      "env": "AUTHENTIK_BOOTSTRAP_EMAIL"
+    }
+  ],
+  "statePaths": [
+    "/data/apps/authentik"
+  ],
+  "tailnet": [
+    {
+      "httpsPort": 443,
+      "target": "http://127.0.0.1:9000"
+    }
+  ],
+  "tmpfiles": [
+    "d /data/apps/authentik 0755 root root -",
+    "d /data/apps/authentik/postgres 0755 root root -",
+    "d /data/apps/authentik/data 0755 root root -",
+    "d /data/apps/authentik/certs 0755 root root -",
+    "d /data/apps/authentik/custom-templates 0755 root root -"
+  ],
+  "volumes": []
+}

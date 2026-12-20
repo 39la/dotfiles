@@ -1,0 +1,19 @@
+{
+  imports = [
+    ../../modules/home/apps/agent.nix
+    ../../modules/home/bundle/build.nix
+    ../../modules/home/bundle/env.nix
+    ../../modules/home/apps/fish.nix
+    ../../modules/home/apps/git.nix
+    ../../modules/home/apps/helix.nix
+    ../../modules/home/bundle/network.nix
+    ../../modules/home/apps/neovim.nix
+    ../../modules/home/bundle/reversing.nix
+    ../../modules/home/bundle/rust-cli.nix
+    ../../modules/home/apps/starship.nix
+    ../../modules/home/stylix.nix
+    ../../modules/home/bundle/system-tools.nix
+    ../../modules/home/apps/tmux.nix
+    ../../modules/home/apps/zellij.nix
+  ];
+}

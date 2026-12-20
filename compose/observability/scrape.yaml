@@ -1,0 +1,17 @@
+# Metrics collection moved to the Alloy hub (2026-11-25, Alloy hub migration
+# Phase B). VictoriaMetrics no longer scrapes directly: Grafana Alloy
+# prometheus.scrape "trial" (config/local.alloy, 15s) is the single
+# collection point and remote-writes the full-fidelity local branch to
+# VictoriaMetrics, while the shared curated allowlist branch fans out to
+# Grafana Cloud / New Relic / Datadog. This file is kept (the
+# -promscrape.config flag still points here) with zero jobs.
+# Historical job list (17 jobs, pre-migration): victoriametrics, node,
+# cadvisor, alloy, victorialogs, victoriatraces, pyroscope, minecraft,
+# mc-router, vmauth, vmalert-metrics, vmalert-logs, cloudflare-exporter,
+# tailscale-exporter, grafana, uptime-kuma, beyla-pocket-id.
+# Rollback: restore this file from git (commit 3e37a3d tree) and revert
+# config/local.alloy hub_local to the direct-scrape era.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+scrape_configs: []

@@ -1,0 +1,187 @@
+logging {
+	level  = "info"
+	format = "logfmt"
+}
+
+// Alloy の実行時設定はここを入口にし、各 pipeline は独立した module に分ける。
+import.file "base" {
+	filename = "/etc/alloy/config/base.alloy"
+}
+
+import.file "local_pipeline" {
+	filename = "/etc/alloy/config/local.alloy"
+}
+
+import.file "oci" {
+	filename = "/etc/alloy/config/oci.alloy"
+}
+
+import.file "gcp" {
+	filename = "/etc/alloy/config/gcp.alloy"
+}
+
+import.file "grafana_cloud" {
+	filename = "/etc/alloy/config/grafana-cloud.alloy"
+}
+
+import.file "new_relic" {
+	filename = "/etc/alloy/config/new-relic.alloy"
+}
+
+import.file "datadog" {
+	filename = "/etc/alloy/config/datadog.alloy"
+}
+
+import.file "uptrace" {
+	filename = "/etc/alloy/config/uptrace.alloy"
+}
+
+// 収集元は destination module と分離する。cloud log は local-only に流し、
+// 既存の canary 外部転送には接続しない。
+import.file "host_input" {
+	filename = "/etc/alloy/config/input/host.alloy"
+}
+
+import.file "cloudflare_workers_input" {
+	filename = "/etc/alloy/config/input/cloudflare-workers.alloy"
+}
+
+import.file "gcp_input" {
+	filename = "/etc/alloy/config/input/gcp.alloy"
+}
+
+import.file "aws_input" {
+	filename = "/etc/alloy/config/input/aws.alloy"
+}
+
+import.file "oci_input" {
+	filename = "/etc/alloy/config/input/oci.alloy"
+}
+
+oci.pipeline "default" {
+	enabled  = coalesce(sys.env("OCI_MONITORING_ENABLED"), "false")
+	endpoint = coalesce(sys.env("OCI_OTLP_METRICS_ENDPOINT"), "http://127.0.0.1:9/disabled")
+	token    = sys.env("OCI_APM_DATA_KEY")
+}
+
+gcp.pipeline "default" {
+	enabled        = coalesce(sys.env("GCP_OBSERVABILITY_ENABLED"), "false")
+	project        = coalesce(sys.env("GCP_OBSERVABILITY_PROJECT_ID"), "disabled")
+	log_endpoint   = coalesce(sys.env("GCP_CLOUD_LOGGING_ENDPOINT"), "logging.googleapis.com:443")
+	log_name       = coalesce(sys.env("GCP_CLOUD_LOG_NAME"), "dotfiles-observability")
+	trace_endpoint = coalesce(sys.env("GCP_CLOUD_TRACE_ENDPOINT"), "cloudtrace.googleapis.com:443")
+}
+
+grafana_cloud.pipeline "default" {
+	enabled                = coalesce(sys.env("GRAFANA_CLOUD_ENABLED"), "false")
+	otlp_endpoint          = coalesce(sys.env("GRAFANA_CLOUD_OTLP_ENDPOINT"), "http://127.0.0.1:9")
+	otlp_username          = coalesce(sys.env("GRAFANA_CLOUD_OTLP_USERNAME"), "disabled")
+	api_key                = coalesce(sys.env("GRAFANA_CLOUD_API_KEY"), "disabled")
+	profiles_url           = sys.env("GRAFANA_CLOUD_PROFILES_URL")
+	profiles_username      = sys.env("GRAFANA_CLOUD_PROFILES_USERNAME")
+	profiles_service_regex = coalesce(sys.env("GRAFANA_CLOUD_PROFILES_SERVICE_REGEX"), "^(alloy|grafana|minecraft)$")
+}
+
+new_relic.pipeline "default" {
+	enabled     = coalesce(sys.env("NEW_RELIC_ENABLED"), "false")
+	endpoint    = coalesce(sys.env("NEW_RELIC_OTLP_ENDPOINT"), "http://127.0.0.1:9")
+	license_key = sys.env("NEW_RELIC_LICENSE_KEY")
+}
+
+datadog.pipeline "default" {
+	enabled  = coalesce(sys.env("DATADOG_ENABLED"), "false")
+	endpoint = coalesce(sys.env("DATADOG_OTLP_ENDPOINT"), "http://127.0.0.1:9")
+	api_key  = sys.env("DATADOG_API_KEY")
+}
+
+uptrace.pipeline "default" {
+	enabled  = coalesce(sys.env("UPTRACE_ENABLED"), "false")
+	endpoint = coalesce(sys.env("UPTRACE_OTLP_ENDPOINT"), "http://127.0.0.1:9")
+	dsn      = sys.env("UPTRACE_DSN")
+}
+
+host_input.pipeline "default" {
+	enabled = coalesce(sys.env("HOST_JOURNAL_ENABLED"), "false")
+}
+
+cloudflare_workers_input.pipeline "default" {
+	enabled = coalesce(sys.env("CF_WORKERS_LOG_INPUT_ENABLED"), "false")
+}
+
+gcp_input.pipeline "default" {
+	enabled      = coalesce(sys.env("GCP_CLOUD_LOG_INPUT_ENABLED"), "false")
+	project      = coalesce(sys.env("GCP_CLOUD_LOG_PROJECT_ID"), sys.env("GCP_OBSERVABILITY_PROJECT_ID"), "disabled")
+	subscription = coalesce(sys.env("GCP_CLOUD_LOG_SUBSCRIPTION"), "disabled")
+}
+
+aws_input.pipeline "default" {
+	enabled = coalesce(sys.env("AWS_CLOUDWATCH_INPUT_ENABLED"), "false")
+}
+
+oci_input.pipeline "default" {
+	enabled  = coalesce(sys.env("OCI_LOG_INPUT_ENABLED"), "false")
+	brokers  = coalesce(sys.env("OCI_STREAM_BROKERS"), "127.0.0.1:9092")
+	topic    = coalesce(sys.env("OCI_STREAM_TOPIC"), "disabled")
+	username = coalesce(sys.env("OCI_STREAM_USERNAME"), "disabled")
+	password = coalesce(sys.env("OCI_STREAM_AUTH_TOKEN"), "disabled")
+}
+
+// Grafana Cloud の metrics は base の metrics_outputs から外してある (2026-11-28)。
+// GC の課金系列は max(active_series, DPM) で、含まれるのは 1 DPM/系列 (60s 間隔)
+// まで。15s scrape をそのまま流すと active 約6.9k でも billable 約25.7k になり
+// Free 枠 10k を超えた。GC へは local.alloy の trial_gc scrape (60s) だけが
+// 下の gc_metrics_common 経由で届く。logs / traces は GB 課金で余裕があるため
+// 従来どおり base 経由で GC にも送る。
+base.pipeline "default" {
+	metrics_outputs = [
+		oci.pipeline.default.metrics,
+		new_relic.pipeline.default.metrics,
+		datadog.pipeline.default.metrics,
+		uptrace.pipeline.default.metrics,
+	]
+	logs_outputs = [
+		gcp.pipeline.default.logs,
+		grafana_cloud.pipeline.default.logs,
+		new_relic.pipeline.default.logs,
+		datadog.pipeline.default.logs,
+		uptrace.pipeline.default.logs,
+	]
+	traces_outputs = [
+		gcp.pipeline.default.traces,
+		grafana_cloud.pipeline.default.traces,
+		new_relic.pipeline.default.traces,
+		datadog.pipeline.default.traces,
+		uptrace.pipeline.default.traces,
+	]
+}
+
+// Grafana Cloud metrics 専用の入口。base.pipeline の common transform と同じ
+// resource 属性 (metrics 分) を付け、GC の filter/batch/exporter へ渡す。
+// base を再利用しないのは、base の入口に流すと全宛先へ fan-out してしまい、
+// 60s に間引いた GC 専用経路を作れないため。
+otelcol.processor.transform "gc_metrics_common" {
+	error_mode = "ignore"
+
+	metric_statements {
+		context    = "resource"
+		statements = [
+			`set(resource.attributes["host.name"], "` + coalesce(sys.env("HOST_NAME"), "unknown") + `")`,
+			`set(resource.attributes["service.namespace"], "` + coalesce(sys.env("OBSERVABILITY_SERVICE_NAMESPACE"), "dotfiles") + `")`,
+			`set(resource.attributes["deployment.environment.name"], "` + coalesce(sys.env("OBSERVABILITY_ENVIRONMENT"), "lab") + `")`,
+			`set(resource.attributes["cloud.provider"], "` + coalesce(sys.env("OBSERVABILITY_CLOUD_PROVIDER"), "oci") + `")`,
+			`set(resource.attributes["cloud.region"], "` + coalesce(sys.env("OBSERVABILITY_CLOUD_REGION"), "unknown") + `")`,
+		]
+	}
+
+	output {
+		metrics = [grafana_cloud.pipeline.default.metrics]
+	}
+}
+
+local_pipeline.pipeline "default" {
+	metrics_output    = base.pipeline.default.metrics
+	metrics_output_gc = otelcol.processor.transform.gc_metrics_common.input
+	logs_output       = base.pipeline.default.logs
+	traces_output     = base.pipeline.default.traces
+	profiles_output   = [grafana_cloud.pipeline.default.profiles]
+}

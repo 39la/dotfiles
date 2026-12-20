@@ -1,0 +1,57 @@
+declare "pipeline" {
+	argument "enabled" { }
+
+	// cf-workers-poller (compose service) が account 単位で取得した Workers
+	// invocation ログの受け口。cloud log と同じく local VictoriaLogs 専用とし、
+	// base pipeline (外部 fan-out) には接続しない。Workers のログ本文は
+	// 未検証のため、外部の metadata-only 境界の対象にも含めない。
+	import.string "selected" {
+		content = {
+			"false" = `
+declare "sink" {
+	argument "enabled" {}
+}
+`,
+			"true" = `
+declare "sink" {
+	argument "enabled" {}
+
+	loki.source.api "cf_workers" {
+		http {
+			listen_address = "0.0.0.0"
+			listen_port    = 3501
+		}
+
+		// poller が各 entry にイベント発生時刻 (ns) を載せているので、
+		// 受信時刻ではなく entry 側の timestamp を _time として採用する。
+		use_incoming_timestamp = true
+
+		forward_to = [loki.process.cf_workers.receiver]
+	}
+
+	loki.process "cf_workers" {
+		forward_to = [loki.write.cf_workers.receiver]
+
+		// 送信元は cf-workers-poller のみで、到着量は poller 側の
+		// 取得間隔で bounded (最大でも 1 cycle あたり数百件)。
+		// そのため rate limit は置かず、巨大な 1 行だけを切り捨てる。
+		stage.truncate {
+			rule {
+				limit = "256KiB"
+			}
+		}
+	}
+
+	loki.write "cf_workers" {
+		endpoint {
+			url = "http://victorialogs:9428/insert/loki/api/v1/push?_stream_fields=service,source_type"
+		}
+	}
+}
+`}[string.format("%t", argument.enabled.value == "true")]
+	}
+
+	selected.sink "cf_workers" {
+		enabled = argument.enabled.value
+	}
+}

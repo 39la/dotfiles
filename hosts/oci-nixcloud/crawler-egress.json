@@ -1,0 +1,102 @@
+[
+  {
+    "name": "General Public IP Pool #1",
+    "private_ip": "10.42.0.96",
+    "public_ip": "203.0.113.11"
+  },
+  {
+    "name": "General Public IP Pool #2",
+    "private_ip": "10.42.0.89",
+    "public_ip": "203.0.113.25"
+  },
+  {
+    "name": "General Public IP Pool #3",
+    "private_ip": "10.42.0.54",
+    "public_ip": "203.0.113.27"
+  },
+  {
+    "name": "General Public IP Pool #4",
+    "private_ip": "10.42.0.137",
+    "public_ip": "203.0.113.16"
+  },
+  {
+    "name": "General Public IP Pool #5",
+    "private_ip": "10.42.0.187",
+    "public_ip": "203.0.113.10"
+  },
+  {
+    "name": "General Public IP Pool #6",
+    "private_ip": "10.42.0.184",
+    "public_ip": "203.0.113.1"
+  },
+  {
+    "name": "General Public IP Pool #7",
+    "private_ip": "10.42.0.69",
+    "public_ip": "203.0.113.18"
+  },
+  {
+    "name": "General Public IP Pool #8",
+    "private_ip": "10.42.0.22",
+    "public_ip": "203.0.113.26"
+  },
+  {
+    "name": "General Public IP Pool #9",
+    "private_ip": "10.42.0.15",
+    "public_ip": "203.0.113.24"
+  },
+  {
+    "name": "General Public IP Pool #10",
+    "private_ip": "10.42.0.45",
+    "public_ip": "203.0.113.7"
+  },
+  {
+    "name": "General Public IP Pool #11",
+    "private_ip": "10.42.0.192",
+    "public_ip": "203.0.113.8"
+  },
+  {
+    "name": "General Public IP Pool #12",
+    "private_ip": "10.42.0.179",
+    "public_ip": "203.0.113.14"
+  },
+  {
+    "name": "General Public IP Pool #13",
+    "private_ip": "10.42.0.161",
+    "public_ip": "203.0.113.15"
+  },
+  {
+    "name": "General Public IP Pool #14",
+    "private_ip": "10.42.0.62",
+    "public_ip": "203.0.113.20"
+  },
+  {
+    "name": "General Public IP Pool #15",
+    "private_ip": "10.42.0.46",
+    "public_ip": "203.0.113.6"
+  },
+  {
+    "name": "General Public IP Pool #16",
+    "private_ip": "10.42.0.80",
+    "public_ip": "203.0.113.2"
+  },
+  {
+    "name": "General Public IP Pool #17",
+    "private_ip": "10.42.0.145",
+    "public_ip": "203.0.113.22"
+  },
+  {
+    "name": "General Public IP Pool #18",
+    "private_ip": "10.42.0.91",
+    "public_ip": "203.0.113.23"
+  },
+  {
+    "name": "General Public IP Pool #19",
+    "private_ip": "10.42.0.4",
+    "public_ip": "203.0.113.13"
+  },
+  {
+    "name": "General Public IP Pool #20",
+    "private_ip": "10.42.0.131",
+    "public_ip": "203.0.113.19"
+  }
+]

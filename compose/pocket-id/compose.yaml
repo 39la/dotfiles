@@ -1,0 +1,24 @@
+services:
+  auth:
+    image: ghcr.io/pocket-id/pocket-id:v2.19.3
+    restart: unless-stopped
+    env_file:
+      - ${PUBLIC_ENV_FILE}
+      - ${SECRET_ENV_FILE}
+    networks: [default, observability]
+    volumes:
+      # SQLite database, passkey metadata and uploads. Host state only,
+      # never in git.
+      - /data/apps/auth/data:/app/data
+    ports:
+      - 127.0.0.1:1411:1411
+    healthcheck:
+      test: [CMD, /app/pocket-id, healthcheck]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+networks:
+  observability:
+    external: true
+    name: observability

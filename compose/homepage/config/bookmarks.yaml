@@ -1,0 +1,17 @@
+# Plain link groups (no status checks).
+- Consoles:
+    - GitHub:
+        abbr: GH
+        href: https://github.com/example
+    - Cloudflare:
+        abbr: CF
+        href: https://dash.cloudflare.com
+    - Tailscale:
+        abbr: TS
+        href: https://login.tailscale.com/admin
+    - OCI Console:
+        abbr: OCI
+        href: https://cloud.oracle.com
+    - Google Cloud:
+        abbr: GCP
+        href: https://console.cloud.google.com

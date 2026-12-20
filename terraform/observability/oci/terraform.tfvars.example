@@ -1,0 +1,8 @@
+# Copy to terraform.tfvars and fill locally. Never commit real values.
+# Operator credentials live in ~/.config/dotfiles-terraform/oci-observability.env.
+tenancy_ocid         = "<tenancy-ocid>"
+compartment_ocid     = "<observability-compartment-ocid>"
+private_subnet_ocid  = "<private-subnet-ocid>"
+private_nsg_ocids    = []
+apm_compartment_ocid = "<observability-compartment-ocid>"
+source_log_ids       = []

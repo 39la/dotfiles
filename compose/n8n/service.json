@@ -1,0 +1,27 @@
+{
+  "name": "n8n",
+  "statePaths": [],
+  "protectedStatePaths": [],
+  "networks": [
+    "sandbox-n8nwithpostgres-aidm5i"
+  ],
+  "volumes": [
+    "sandbox-n8nwithpostgres-aidm5i_n8n_data",
+    "sandbox-n8nwithpostgres-aidm5i_postgres_data"
+  ],
+  "tmpfiles": [],
+  "tailnet": [
+    {
+      "httpsPort": 443,
+      "target": "http://127.0.0.1:5678"
+    }
+  ],
+  "secrets": [],
+  "backup": {
+    "status": "unconfigured",
+    "class": "database",
+    "consistency": "unverified",
+    "restore": "unverified",
+    "paths": []
+  }
+}

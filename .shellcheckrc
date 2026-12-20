@@ -1,0 +1,6 @@
+# 運用スクリプトで意図的に使っているパターンを無効化する。
+# SC2034: compose-runtime.sh の local 変数は後段の間接参照で使う。
+# SC1090: bootstrap/run 系は実行時に決まる env ファイルを source する。
+# SC2086: docker の ID 一覧など、単語分割が前提の展開がある。
+# SC2015: A && B || C を冪等な bootstrap の制御に使う。
+disable=SC2034,SC1090,SC2086,SC2015

@@ -1,0 +1,62 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // ファイルスナップショットは無効
+  "snapshots": false,
+
+  "providers": {
+    "qwencloud": {
+      "name": "QwenCloud",
+      "package": "aisdk:@ai-sdk/anthropic",
+      "settings": {
+        "baseURL": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1",
+        // ragenix が 0600 で配置するファイルから読み、設定には秘密値を書かない。
+        "apiKey": "{file:~/.config/opencode/qwencloud-api-key}",
+      },
+      "models": {
+        "qwen3.8-max": {
+          "name": "Qwen3.8 Max",
+          "limit": {
+            "context": 983616,
+            "output": 131072,
+          },
+          "settings": {
+            "thinking": {
+              "type": "enabled",
+              "budgetTokens": 99072,
+            },
+            "temperature": 0.6,
+            "reasoning": true,
+          },
+        },
+        "qwen3.8-max-preview": {
+          "name": "Qwen3.8 Max Preview",
+          "limit": {
+            "context": 983616,
+            "output": 131072,
+          },
+          "settings": {
+            "thinking": {
+              "type": "enabled",
+              "budgetTokens": 99072,
+            },
+            "temperature": 0.6,
+            "reasoning": true,
+          },
+        },
+      },
+    },
+  },
+
+  // v1 の bash/edit 既定許可をやめ、危険な操作だけ明示的に許可する。
+  "permissions": [
+    {"action": "shell", "resource": "*", "effect": "ask"},
+    {"action": "shell", "resource": "git status *", "effect": "allow"},
+    {"action": "shell", "resource": "git diff *", "effect": "allow"},
+    {"action": "shell", "resource": "git log *", "effect": "allow"},
+    {"action": "shell", "resource": "git show *", "effect": "allow"},
+    {"action": "shell", "resource": "git push *", "effect": "deny"},
+    {"action": "edit", "resource": "*", "effect": "ask"},
+    {"action": "external_directory", "resource": "*", "effect": "ask"},
+  ],
+}

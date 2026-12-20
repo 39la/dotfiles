@@ -1,0 +1,69 @@
+declare "pipeline" {
+	argument "enabled" { }
+	argument "project" { }
+	argument "subscription" { }
+
+	import.string "selected" {
+		content = {
+			"false" = `
+declare "sink" {
+		argument "enabled" {}
+		argument "project" {}
+		argument "subscription" {}
+}
+`,
+			"true" = `
+declare "sink" {
+		argument "enabled" {}
+		argument "project" {}
+		argument "subscription" {}
+
+		loki.source.gcplog "cloud_logging" {
+			pull {
+				project_id          = argument.project.value
+				subscription        = argument.subscription.value
+				use_full_line       = true
+				use_incoming_timestamp = true
+				labels = {
+					source_platform = "gcp"
+					source_type     = "cloud_logging"
+					cloud_region    = coalesce(sys.env("GCP_CLOUD_LOG_REGION"), "global")
+				}
+				limit {
+					max_outstanding_bytes    = "128MiB"
+					max_outstanding_messages = 1000
+				}
+			}
+			forward_to = [loki.process.cloud_logging.receiver]
+		}
+
+		loki.process "cloud_logging" {
+			forward_to = [loki.write.cloud_logging.receiver]
+
+			stage.limit {
+				rate  = 25
+				burst = 100
+				drop  = true
+			}
+
+			stage.truncate {
+				limit       = "64KiB"
+				source_type = "line"
+			}
+		}
+
+		loki.write "cloud_logging" {
+			endpoint {
+				url = "http://victorialogs:9428/insert/loki/api/v1/push?_stream_fields=source_platform,source_type,cloud_region"
+			}
+		}
+}
+`}[string.format("%t", argument.enabled.value == "true")]
+	}
+
+	selected.sink "cloud_logging" {
+		enabled      = argument.enabled.value
+		project      = argument.project.value
+		subscription = argument.subscription.value
+	}
+}

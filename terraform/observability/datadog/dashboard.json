@@ -1,0 +1,60 @@
+{
+  "title": "Dotfiles Observability Signal Matrix",
+  "description": "OTLP metrics, logs and APM spans for env:lab and the selected service. Cloud log input is local-only.",
+  "layout_type": "ordered",
+  "is_read_only": false,
+  "template_variables": [
+    {"name": "service", "prefix": "service", "default": "*"}
+  ],
+  "tags": ["env:lab", "managed:terraform", "source:alloy"],
+  "widgets": [
+    {
+      "definition": {
+        "title": "OTLP metrics",
+        "type": "timeseries",
+        "show_legend": true,
+        "requests": [{
+          "q": "sum:otelcol_exporter_queue_size{env:lab,service:$service} by {service}",
+          "display_type": "line",
+          "style": {"palette": "dog_classic", "line_type": "solid", "line_width": "normal"}
+        }]
+      }
+    },
+    {
+      "definition": {
+        "title": "Logs by service",
+        "type": "query_value",
+        "requests": [{
+          "queries": [{"data_source": "logs", "name": "query1", "search": {"query": "env:lab service:$service"}, "compute": {"aggregation": "count"}, "group_by": []}],
+          "formulas": [{"formula": "query1"}]
+        }],
+        "autoscale": true,
+        "precision": 0
+      }
+    },
+    {
+      "definition": {
+        "title": "APM spans",
+        "type": "timeseries",
+        "show_legend": true,
+        "requests": [{
+          "q": "sum:trace.express.request.hits{env:lab,service:$service} by {service}",
+          "display_type": "line",
+          "style": {"palette": "purple", "line_type": "solid", "line_width": "normal"}
+        }]
+      }
+    },
+    {
+      "definition": {
+        "title": "Signal freshness",
+        "type": "log_stream",
+        "indexes": ["*"],
+        "query": "env:lab service:$service",
+        "columns": ["service", "status", "@timestamp"],
+        "show_date_column": true,
+        "show_message_column": false,
+        "message_display": "expanded-md"
+      }
+    }
+  ]
+}

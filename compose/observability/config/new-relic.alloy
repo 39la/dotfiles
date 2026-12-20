@@ -1,0 +1,127 @@
+declare "pipeline" {
+	argument "enabled" { }
+
+	argument "endpoint" { }
+
+	argument "license_key" { }
+
+	otelcol.processor.filter "new_relic" {
+		error_mode = "silent"
+
+		metric_conditions {
+			context    = "datapoint"
+			conditions = [
+				"not " + string.format("%t", argument.enabled.value == "true" && argument.endpoint.value != "" && argument.endpoint.value != "http://127.0.0.1:9" && argument.license_key.value != "" && argument.license_key.value != "disabled"),
+			]
+		}
+
+		log_conditions {
+			context    = "log"
+			conditions = [
+				"not " + string.format("%t", argument.enabled.value == "true" && argument.endpoint.value != "" && argument.endpoint.value != "http://127.0.0.1:9" && argument.license_key.value != "" && argument.license_key.value != "disabled"),
+			]
+		}
+
+		trace_conditions {
+			context    = "resource"
+			conditions = [
+				"not " + string.format("%t", argument.enabled.value == "true" && argument.endpoint.value != "" && argument.endpoint.value != "http://127.0.0.1:9" && argument.license_key.value != "" && argument.license_key.value != "disabled"),
+			]
+		}
+
+		output {
+			metrics = [otelcol.processor.transform.new_relic_resource.input]
+			logs    = [otelcol.processor.transform.new_relic_resource.input]
+			traces  = [otelcol.processor.transform.new_relic_resource.input]
+		}
+	}
+
+	// New Relic の entity synthesis に必要な service.name を canary の bounded label から補う。
+	// 共通 branch が付けた host / namespace / environment / cloud 属性と既存の service.name は維持する。
+	otelcol.processor.transform "new_relic_resource" {
+		error_mode = "ignore"
+
+		metric_statements {
+			context    = "datapoint"
+			statements = [
+				`set(resource.attributes["service.name"], attributes["service_name"]) where resource.attributes["service.name"] == nil`,
+			]
+		}
+
+		log_statements {
+			context    = "log"
+			statements = [
+				`set(resource.attributes["service.name"], attributes["service_name"]) where resource.attributes["service.name"] == nil`,
+				`set(resource.attributes["container.name"], attributes["container"]) where resource.attributes["container.name"] == nil and attributes["container"] != nil`,
+				`set(resource.attributes["compose.project"], attributes["project"]) where resource.attributes["compose.project"] == nil and attributes["project"] != nil`,
+			]
+		}
+
+		output {
+			metrics = [otelcol.processor.batch.new_relic.input]
+			logs    = [otelcol.processor.batch.new_relic.input]
+			traces  = [otelcol.processor.batch.new_relic.input]
+		}
+	}
+
+	otelcol.processor.batch "new_relic" {
+		timeout             = "5s"
+		send_batch_size     = 200
+		send_batch_max_size = 400
+
+		output {
+			metrics = [otelcol.exporter.otlphttp.new_relic.input]
+			logs    = [otelcol.exporter.otlphttp.new_relic.input]
+			traces  = [otelcol.exporter.otlphttp.new_relic.input]
+		}
+	}
+
+	// US の基底 endpoint は https://otlp.nr-data.net。地域別の基底 endpoint は env で指定する。
+	otelcol.auth.headers "new_relic" {
+		header {
+			key   = "api-key"
+			value = argument.license_key.value
+		}
+	}
+
+	otelcol.exporter.otlphttp "new_relic" {
+		client {
+			endpoint = argument.endpoint.value
+			auth     = otelcol.auth.headers.new_relic.handler
+		}
+
+		metrics_endpoint = argument.endpoint.value + "/v1/metrics"
+		logs_endpoint    = argument.endpoint.value + "/v1/logs"
+		traces_endpoint  = argument.endpoint.value + "/v1/traces"
+
+		retry_on_failure {
+			enabled              = true
+			initial_interval     = "1s"
+			max_interval         = "10s"
+			max_elapsed_time     = "1m"
+			multiplier           = 1.5
+			randomization_factor = 0.2
+		}
+
+		sending_queue {
+			enabled           = true
+			block_on_overflow = false
+			num_consumers     = 1
+			queue_size        = 128
+			sizer             = "requests"
+			wait_for_result   = false
+		}
+	}
+
+	export "metrics" {
+		value = otelcol.processor.filter.new_relic.input
+	}
+
+	export "logs" {
+		value = otelcol.processor.filter.new_relic.input
+	}
+
+	export "traces" {
+		value = otelcol.processor.filter.new_relic.input
+	}
+}

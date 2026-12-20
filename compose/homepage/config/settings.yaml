@@ -1,0 +1,10 @@
+# Homepage settings. Full reference: https://gethomepage.dev/configs/settings/
+title: example-tailnet homelab
+description: oci-nixcloud services, one page
+theme: dark
+color: slate
+headerStyle: clean
+language: ja
+target: _self
+hideVersion: true
+disableCollapse: false

@@ -1,0 +1,12 @@
+services:
+  portainer:
+    image: portainer/portainer-ce:2.45.4@sha256:18616fff2998f8ca0e8ebe7f028658ae1682859cf43f212f81a849c1093ad639
+    container_name: portainer
+    restart: unless-stopped
+    env_file:
+      - ${PUBLIC_ENV_FILE}
+    ports:
+      - 127.0.0.1:9443:9443
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /data/apps/portainer/data:/data

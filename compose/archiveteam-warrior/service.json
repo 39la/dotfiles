@@ -1,0 +1,28 @@
+{
+  "name": "archiveteam-warrior",
+  "statePaths": [
+    "/data/apps/archiveteam-warrior"
+  ],
+  "protectedStatePaths": [],
+  "networks": [],
+  "volumes": [],
+  "tmpfiles": [
+    "d /data/apps/archiveteam-warrior 0755 root root -",
+    "d /data/apps/archiveteam-warrior/projects 0755 1000 1000 -"
+  ],
+  "tailnet": [
+    {
+      "httpsPort": 443,
+      "target": "http://127.0.0.1:8001"
+    }
+  ],
+  "backup": {
+    "status": "unconfigured",
+    "class": "filesystem",
+    "consistency": "unverified",
+    "restore": "unverified",
+    "paths": [
+      "/data/apps/archiveteam-warrior/projects"
+    ]
+  }
+}

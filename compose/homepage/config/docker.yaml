@@ -1,0 +1,15 @@
+# Docker integration: DISABLED in this prepared bundle.
+#
+# Homepage is deliberately NOT given the Docker socket (direct socket
+# access is host-root equivalent). The observability stack already runs
+# tecnativa/docker-socket-proxy (read-only: CONTAINERS/EVENTS/INFO/
+# NETWORKS/PING/VERSION, POST=0) on its `observability` network.
+#
+# To enable container status + label auto-discovery later, as one step:
+#   1. Join this service to the `observability` network (compose.yaml +
+#      service.json "networks": ["observability"]).
+#   2. Uncomment below and redeploy.
+#
+# oci:
+#   host: docker-socket-proxy
+#   port: 2375

@@ -1,0 +1,35 @@
+Host *
+    # パスフレーズをOSのキーチェーンまたはエージェントに保存し、再入力を省略
+    AddKeysToAgent yes
+    # (macOSの場合) キーチェーンと連携し、エージェントを永続化
+    # UseKeychain yes
+    # サーバーに60秒ごとに信号を送り、接続維持を試みる
+    ServerAliveInterval 60
+    # 接続を切断するまでに試行する回数 (3回失敗したら切断)
+    ServerAliveCountMax 3
+    # パスワード認証を禁止し、キー認証のみを使用させる
+    PasswordAuthentication no
+    # 鍵アルゴリズム
+    KexAlgorithms sntrup761x25519-sha512@openssh.com,mlkem768x25519-sha256
+
+Host *.example-tailnet.ts.net 100.*.*.*
+    HostName %h
+    User example
+    Port 22
+
+    ForwardAgent no
+    ForwardX11 no
+
+    # Oxideな体験：接続が速いので、ControlMasterで多重化してさらに爆速に
+    # ControlMaster auto
+    # ControlPath ~/.ssh/sockets/%r@%h:%p
+    # ControlPersist 10m
+
+    PreferredAuthentications publickey
+    StrictHostKeyChecking no
+    UserKnownHostsFile /dev/null
+    ConnectTimeout 5
+
+Host instance-console.*.oci.oraclecloud.com
+    HostKeyAlgorithms +ssh-rsa
+    PubkeyAcceptedKeyTypes +ssh-rsa

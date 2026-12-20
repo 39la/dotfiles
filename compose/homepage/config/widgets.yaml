@@ -1,0 +1,17 @@
+# Header information widgets.
+- datetime:
+    text_size: xl
+    format:
+      dateStyle: long
+      timeStyle: short
+      hourCycle: h23
+- openmeteo:
+    label: Osaka
+    latitude: 34.6937
+    longitude: 135.5023
+    timezone: Asia/Tokyo
+    units: metric
+    cache: 5
+- search:
+    provider: duckduckgo
+    target: _blank

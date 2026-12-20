@@ -1,0 +1,13 @@
+name = "Createwith2"
+author = "example"
+version = "0.1.0"
+pack-format = "packwiz:1.1.0"
+
+[index]
+file = "index.toml"
+hash-format = "sha256"
+hash = "a33354d5b640024d0ee365f49ce9b5c4a6f88efc51c2a19ecf66a626d7b118d7"
+
+[versions]
+minecraft = "1.21.1"
+neoforge = "21.1.248"

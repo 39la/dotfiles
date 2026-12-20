@@ -1,0 +1,8 @@
+[global]
+respect_gitignore = true
+# MD013: 日本語の散文は行が長くなりがちでノイズになるため無効。
+# MD057: 削除済み文書への相対リンクが terraform 配下の README に残っている。
+#   内容側のリンク掃除は別件とし、ここでは初期は無効化する。
+# MD041: frontmatter で始まる文書が repo の慣行のため無効。
+# MD025: 複数 H1 を持つ文書が構造上あるため無効。
+disable = ["MD013", "MD025", "MD041", "MD057"]

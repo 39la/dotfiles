@@ -1,0 +1,94 @@
+declare "pipeline" {
+	argument "enabled" { }
+
+	argument "endpoint" { }
+
+	argument "dsn" { }
+
+	// 明示的な許可、実 endpoint、DSN が揃わない限り全 signal をここで破棄する。
+	// DSN 自体は OTTL へ埋め込まず、判定結果だけを条件式へ渡す。
+	otelcol.processor.filter "uptrace" {
+		error_mode = "silent"
+
+		metric_conditions {
+			context    = "resource"
+			conditions = ["not " + string.format("%t", argument.enabled.value == "true" && argument.endpoint.value != "http://127.0.0.1:9" && argument.dsn.value != "")]
+		}
+
+		log_conditions {
+			context    = "resource"
+			conditions = ["not " + string.format("%t", argument.enabled.value == "true" && argument.endpoint.value != "http://127.0.0.1:9" && argument.dsn.value != "")]
+		}
+
+		trace_conditions {
+			context    = "resource"
+			conditions = ["not " + string.format("%t", argument.enabled.value == "true" && argument.endpoint.value != "http://127.0.0.1:9" && argument.dsn.value != "")]
+		}
+
+		output {
+			metrics = [otelcol.processor.batch.uptrace.input]
+			logs    = [otelcol.processor.batch.uptrace.input]
+			traces  = [otelcol.processor.batch.uptrace.input]
+		}
+	}
+
+	otelcol.processor.batch "uptrace" {
+		timeout             = "5s"
+		send_batch_size     = 200
+		send_batch_max_size = 400
+
+		output {
+			metrics = [otelcol.exporter.otlphttp.uptrace.input]
+			logs    = [otelcol.exporter.otlphttp.uptrace.input]
+			traces  = [otelcol.exporter.otlphttp.uptrace.input]
+		}
+	}
+
+	// Uptrace の OTLP/HTTP endpoint は uptrace-dsn ヘッダーで認証する。
+	otelcol.auth.headers "uptrace" {
+		header {
+			key   = "uptrace-dsn"
+			value = argument.dsn.value
+		}
+	}
+
+	otelcol.exporter.otlphttp "uptrace" {
+		client {
+			endpoint = string.trim_suffix(argument.endpoint.value, "/")
+			auth     = otelcol.auth.headers.uptrace.handler
+			timeout  = "10s"
+		}
+
+		metrics_endpoint = string.trim_suffix(argument.endpoint.value, "/") + "/v1/metrics"
+		logs_endpoint    = string.trim_suffix(argument.endpoint.value, "/") + "/v1/logs"
+		traces_endpoint  = string.trim_suffix(argument.endpoint.value, "/") + "/v1/traces"
+
+		// 外部障害を有限時間で打ち切り、他 destination と local branch へ逆圧を返さない。
+		retry_on_failure {
+			enabled          = true
+			initial_interval = "1s"
+			max_interval     = "10s"
+			max_elapsed_time = "1m"
+		}
+
+		sending_queue {
+			enabled           = true
+			block_on_overflow = false
+			num_consumers     = 1
+			queue_size        = 128
+			sizer             = "requests"
+		}
+	}
+
+	export "metrics" {
+		value = otelcol.processor.filter.uptrace.input
+	}
+
+	export "logs" {
+		value = otelcol.processor.filter.uptrace.input
+	}
+
+	export "traces" {
+		value = otelcol.processor.filter.uptrace.input
+	}
+}

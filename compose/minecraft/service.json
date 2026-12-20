@@ -1,0 +1,38 @@
+{
+  "name": "minecraft",
+  "prepareScript": "prepare.sh",
+  "statePaths": [
+    "/data/apps/minecraft"
+  ],
+  "protectedStatePaths": [
+    "/data/apps/minecraft/server/world",
+    "/data/apps/minecraft/server/config",
+    "/data/apps/minecraft/server/mods"
+  ],
+  "networks": [
+    "minecraft",
+    "observability"
+  ],
+  "volumes": [],
+  "tmpfiles": [
+    "d /data/apps/minecraft 0755 root root -",
+    "d /data/apps/minecraft/local-mods 0755 root root -",
+    "d /data/apps/minecraft/server 0755 root root -"
+  ],
+  "tailnet": [
+    {
+      "serviceName": "minecraft-map",
+      "httpsPort": 443,
+      "target": "http://127.0.0.1:8100"
+    }
+  ],
+  "backup": {
+    "status": "planned",
+    "class": "world",
+    "consistency": "server-stop-required",
+    "restore": "unverified",
+    "paths": [
+      "/data/apps/minecraft/server/world"
+    ]
+  }
+}

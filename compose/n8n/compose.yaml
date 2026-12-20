@@ -1,0 +1,56 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    env_file:
+      - ${PUBLIC_ENV_FILE}
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: "trust"
+    # Pin the bundle pg_hba.conf: the data volume copy still carries a
+    # scram-sha-256 catch-all from the original password-based init.
+    command: ["postgres", "-c", "hba_file=/etc/postgresql/pg_hba.conf"]
+    networks:
+      - sandbox-n8nwithpostgres-aidm5i
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      start_period: 30s
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - sandbox-n8nwithpostgres-aidm5i_postgres_data:/var/lib/postgresql/data
+      - ./config/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+  n8n:
+    image: n8nio/n8n:latest
+    restart: unless-stopped
+    env_file:
+      - ${PUBLIC_ENV_FILE}
+    environment:
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres
+      DB_POSTGRESDB_PORT: "5432"
+      DB_POSTGRESDB_DATABASE: ${POSTGRES_DB}
+      DB_POSTGRESDB_USER: ${POSTGRES_USER}
+      N8N_PROTOCOL: http
+      NODE_ENV: production
+      WEBHOOK_URL: https://${N8N_HOST}/
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - sandbox-n8nwithpostgres-aidm5i
+    ports:
+      - 127.0.0.1:5678:5678
+    volumes:
+      - sandbox-n8nwithpostgres-aidm5i_n8n_data:/home/node/.n8n
+networks:
+  sandbox-n8nwithpostgres-aidm5i:
+    external: true
+    name: sandbox-n8nwithpostgres-aidm5i
+volumes:
+  sandbox-n8nwithpostgres-aidm5i_n8n_data:
+    external: true
+    name: sandbox-n8nwithpostgres-aidm5i_n8n_data
+  sandbox-n8nwithpostgres-aidm5i_postgres_data:
+    external: true
+    name: sandbox-n8nwithpostgres-aidm5i_postgres_data

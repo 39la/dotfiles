@@ -1,0 +1,1 @@
+ignore = [".direnv", ".references", "hosts/funami/hardware-configuration.nix"]

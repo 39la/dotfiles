@@ -1,0 +1,20 @@
+{
+  "name": "globalping-probe",
+  "statePaths": [],
+  "protectedStatePaths": [],
+  "networks": [],
+  "volumes": [],
+  "tmpfiles": [],
+  "tailnet": [],
+  "secrets": [
+    {
+      "name": "gp-adoption-token",
+      "env": "GP_ADOPTION_TOKEN"
+    }
+  ],
+  "backup": {
+    "status": "unconfigured",
+    "class": "stateless",
+    "paths": []
+  }
+}

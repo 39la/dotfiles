@@ -1,0 +1,285 @@
+declare "pipeline" {
+	argument "enabled" { }
+
+	argument "endpoint" { }
+
+	argument "api_key" { }
+
+	// DATADOG_ENABLED が明示的に true の場合だけ Datadog branch を通す。
+	// local と他 destination はこの module の手前で既に分岐しているため、ここでの
+	// drop、sampling、queue overflow、送信失敗はそれらへ backpressure を返さない。
+	otelcol.processor.filter "datadog" {
+		error_mode = "silent"
+
+		metric_conditions {
+			context    = "resource"
+			conditions = ["not " + string.format("%t", argument.enabled.value == "true" && argument.endpoint.value != "" && argument.endpoint.value != "http://127.0.0.1:9" && argument.api_key.value != "" && argument.api_key.value != "disabled")]
+		}
+
+		log_conditions {
+			context    = "resource"
+			conditions = ["not " + string.format("%t", argument.enabled.value == "true" && argument.endpoint.value != "" && argument.endpoint.value != "http://127.0.0.1:9" && argument.api_key.value != "" && argument.api_key.value != "disabled")]
+		}
+
+		trace_conditions {
+			context    = "resource"
+			conditions = ["not " + string.format("%t", argument.enabled.value == "true" && argument.endpoint.value != "" && argument.endpoint.value != "http://127.0.0.1:9" && argument.api_key.value != "" && argument.api_key.value != "disabled")]
+		}
+
+		output {
+			metrics = [otelcol.processor.transform.datadog_mapping.input]
+			logs    = [otelcol.processor.transform.datadog_mapping.input]
+			traces  = [otelcol.processor.transform.datadog_mapping.input]
+		}
+	}
+
+	// Loki 由来の bounded label を OTel semantic resource へ補完する。
+	// base module が付けた host.name、deployment.environment.name、cloud.* と合わせ、
+	// Datadog の標準 semantic mapping だけを使う。既存の service.name 等は上書きしない。
+	otelcol.processor.transform "datadog_mapping" {
+		error_mode = "ignore"
+
+		metric_statements {
+			context    = "datapoint"
+			statements = [
+				`set(resource.attributes["service.name"], attributes["service_name"]) where resource.attributes["service.name"] == nil and attributes["service_name"] != nil`,
+			]
+		}
+
+		log_statements {
+			context    = "log"
+			statements = [
+				`set(resource.attributes["service.name"], attributes["service_name"]) where resource.attributes["service.name"] == nil and attributes["service_name"] != nil`,
+				`set(resource.attributes["container.name"], attributes["container"]) where resource.attributes["container.name"] == nil and attributes["container"] != nil`,
+			]
+		}
+
+		output {
+			metrics = [otelcol.processor.filter.datadog_delta_metrics.input]
+			logs    = [otelcol.processor.batch.datadog_logs.input]
+			traces  = [otelcol.processor.tail_sampling.datadog_traces.input]
+		}
+	}
+
+	// Datadog の direct OTLP metrics intake は delta の Sum/Histogram だけを受ける。
+	// pinned Alloy では cumulativetodelta が Public Preview のため feature flag を増やさず、
+	// cumulative/unspecified の集約 metric をこの外部 branch だけ fail-closed で落とす。
+	// Gauge と Summary、および delta の explicit/exponential histogram は保持する。
+	otelcol.processor.filter "datadog_delta_metrics" {
+		error_mode = "ignore"
+
+		metric_conditions {
+			context    = "metric"
+			conditions = [
+				`(metric.type == METRIC_DATA_TYPE_SUM or metric.type == METRIC_DATA_TYPE_HISTOGRAM or metric.type == METRIC_DATA_TYPE_EXPONENTIAL_HISTOGRAM) and metric.aggregation_temporality != AGGREGATION_TEMPORALITY_DELTA`,
+			]
+		}
+
+		output {
+			metrics = [otelcol.processor.batch.datadog_metrics.input]
+		}
+	}
+
+	// Datadog canary は error、slow、残余の順に優先しつつ、全体を 20 spans/s に制限する。
+	// local trace branch は sampling 前に分岐済み。buffer overflow 時も block せず古い trace を捨てる。
+	otelcol.processor.tail_sampling "datadog_traces" {
+		decision_wait                   = "5s"
+		num_traces                      = 256
+		block_on_overflow               = false
+		expected_new_traces_per_sec     = 10
+		drop_pending_traces_on_shutdown = true
+		maximum_trace_size_bytes        = 1048576
+
+		policy {
+			name = "bounded_canary"
+			type = "composite"
+
+			composite {
+				max_total_spans_per_second = 20
+				policy_order               = ["errors", "slow", "remainder"]
+
+				composite_sub_policy {
+					name = "errors"
+					type = "status_code"
+
+					status_code {
+						status_codes = ["ERROR"]
+					}
+				}
+
+				composite_sub_policy {
+					name = "slow"
+					type = "latency"
+
+					latency {
+						threshold_ms = 1000
+					}
+				}
+
+				composite_sub_policy {
+					name = "remainder"
+					type = "always_sample"
+				}
+
+				rate_allocation {
+					policy  = "errors"
+					percent = 50
+				}
+
+				rate_allocation {
+					policy  = "slow"
+					percent = 30
+				}
+			}
+		}
+
+		output {
+			traces = [otelcol.processor.batch.datadog_traces.input]
+		}
+	}
+
+	// Signal ごとに batch と exporter を分け、payload、queue、retry の障害面を分離する。
+	otelcol.processor.batch "datadog_metrics" {
+		timeout             = "10s"
+		send_batch_size     = 100
+		send_batch_max_size = 200
+
+		output {
+			metrics = [otelcol.exporter.otlphttp.datadog_metrics.input]
+		}
+	}
+
+	otelcol.processor.batch "datadog_logs" {
+		timeout             = "5s"
+		send_batch_size     = 100
+		send_batch_max_size = 200
+
+		output {
+			logs = [otelcol.exporter.otlphttp.datadog_logs.input]
+		}
+	}
+
+	otelcol.processor.batch "datadog_traces" {
+		timeout             = "5s"
+		send_batch_size     = 100
+		send_batch_max_size = 200
+
+		output {
+			traces = [otelcol.exporter.otlphttp.datadog_traces.input]
+		}
+	}
+
+	// US5 の endpoint は https://otlp.us5.datadoghq.com（末尾 slash なし）。
+	// OTLP/HTTP Protobuf の signal path と dd-api-key header を Datadog 契約に合わせる。
+	// Datadog Agent/DDOT exporter と Profiles pipeline は追加しない。
+	otelcol.auth.headers "datadog" {
+		header {
+			key   = "dd-api-key"
+			value = argument.api_key.value
+		}
+	}
+
+	otelcol.exporter.otlphttp "datadog_metrics" {
+		client {
+			endpoint = argument.endpoint.value
+			auth     = otelcol.auth.headers.datadog.handler
+			timeout  = "10s"
+			headers  = {
+				// 全 resource 属性の tag 化を避け、標準 semantic mapping だけを使う。
+				"dd-otel-metric-config" = `{"resource_attributes_as_tags":false,"instrumentation_scope_metadata_as_tags":false,"histograms":{"mode":"distributions","send_aggregation_metrics":false},"summaries":{"mode":"noquantiles"}}`,
+			}
+		}
+
+		metrics_endpoint = argument.endpoint.value + "/v1/metrics"
+		encoding         = "proto"
+
+		sending_queue {
+			enabled           = true
+			block_on_overflow = false
+			num_consumers     = 1
+			queue_size        = 32
+			sizer             = "requests"
+		}
+
+		retry_on_failure {
+			enabled              = true
+			initial_interval     = "1s"
+			max_interval         = "10s"
+			max_elapsed_time     = "1m"
+			multiplier           = 1.5
+			randomization_factor = 0.5
+		}
+	}
+
+	otelcol.exporter.otlphttp "datadog_logs" {
+		client {
+			endpoint = argument.endpoint.value
+			auth     = otelcol.auth.headers.datadog.handler
+			timeout  = "10s"
+		}
+
+		logs_endpoint = argument.endpoint.value + "/v1/logs"
+		encoding      = "proto"
+
+		sending_queue {
+			enabled           = true
+			block_on_overflow = false
+			num_consumers     = 1
+			queue_size        = 32
+			sizer             = "requests"
+		}
+
+		retry_on_failure {
+			enabled              = true
+			initial_interval     = "1s"
+			max_interval         = "10s"
+			max_elapsed_time     = "1m"
+			multiplier           = 1.5
+			randomization_factor = 0.5
+		}
+	}
+
+	otelcol.exporter.otlphttp "datadog_traces" {
+		client {
+			endpoint = argument.endpoint.value
+			auth     = otelcol.auth.headers.datadog.handler
+			timeout  = "10s"
+			headers  = {
+				// Direct intake の既定差をなくし、Collector と同じ operation-name mapping にする。
+				"dd-otel-span-mapping" = `{"span_name_as_resource_name":false}`,
+			}
+		}
+
+		traces_endpoint = argument.endpoint.value + "/v1/traces"
+		encoding        = "proto"
+
+		sending_queue {
+			enabled           = true
+			block_on_overflow = false
+			num_consumers     = 1
+			queue_size        = 32
+			sizer             = "requests"
+		}
+
+		retry_on_failure {
+			enabled              = true
+			initial_interval     = "1s"
+			max_interval         = "10s"
+			max_elapsed_time     = "1m"
+			multiplier           = 1.5
+			randomization_factor = 0.5
+		}
+	}
+
+	export "metrics" {
+		value = otelcol.processor.filter.datadog.input
+	}
+
+	export "logs" {
+		value = otelcol.processor.filter.datadog.input
+	}
+
+	export "traces" {
+		value = otelcol.processor.filter.datadog.input
+	}
+}

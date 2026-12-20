@@ -1,0 +1,25 @@
+# vmauth routing for the VictoriaStack single entrypoint (8427).
+# Auth is intentionally not enforced here yet: the tailnet ACL is the
+# boundary, so all tailnet-side requests fall through to unauthorized_user
+# and are routed by path. Per-user tokens are added as separate users:
+# entries when a consumer (e.g. an MCP server) needs its own credential.
+unauthorized_user:
+  url_map:
+    - src_paths: ["/metrics/select/.*"]
+      drop_src_path_prefix_parts: 2
+      url_prefix: "http://victoriametrics:8428"
+    - src_paths: ["/metrics/insert/.*"]
+      drop_src_path_prefix_parts: 2
+      url_prefix: "http://victoriametrics:8428"
+    - src_paths: ["/logs/select/.*"]
+      drop_src_path_prefix_parts: 1
+      url_prefix: "http://victorialogs:9428"
+    - src_paths: ["/logs/insert/.*"]
+      drop_src_path_prefix_parts: 1
+      url_prefix: "http://victorialogs:9428"
+    - src_paths: ["/traces/select/.*"]
+      drop_src_path_prefix_parts: 1
+      url_prefix: "http://victoriatraces:10428"
+    - src_paths: ["/traces/insert/.*"]
+      drop_src_path_prefix_parts: 1
+      url_prefix: "http://victoriatraces:10428"

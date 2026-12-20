@@ -1,0 +1,14 @@
+{
+  "AuthenticationMethod": 3,
+  "OAuthSettings": {
+    "AuthorizationURI": "https://auth.example-tailnet.ts.net/authorize",
+    "AccessTokenURI": "https://auth.example-tailnet.ts.net/api/oidc/token",
+    "ResourceURI": "https://auth.example-tailnet.ts.net/api/oidc/userinfo",
+    "RedirectURI": "https://portainer.example-tailnet.ts.net/",
+    "UserIdentifier": "email",
+    "Scopes": "openid profile email",
+    "OAuthAutoCreateUsers": true,
+    "DefaultTeamID": 0,
+    "SSO": true
+  }
+}

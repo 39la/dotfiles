@@ -1,0 +1,25 @@
+services:
+  homepage:
+    image: ghcr.io/gethomepage/homepage:v2.8.0
+    restart: unless-stopped
+    env_file:
+      - ${PUBLIC_ENV_FILE}
+    environment:
+      # Required since Homepage v1: the Host headers this instance answers
+      # to. The Serve hostname must be listed or the API proxy rejects
+      # widget / ping requests while the page itself still loads.
+      HOMEPAGE_ALLOWED_HOSTS: homepage.example-tailnet.ts.net,localhost:3005,127.0.0.1:3005
+    volumes:
+      # All configuration lives in the bundle (dotfiles is the source of
+      # truth): settings / services / widgets / bookmarks / docker YAML.
+      # Homepage is stateless and has no database; nothing is written back.
+      - ./config:/app/config:ro
+    ports:
+      - 127.0.0.1:3005:3000
+    # Service tiles ping the other stacks through their host-published
+    # localhost ports (see config/services.yaml). From inside this
+    # container those ports live on the host, hence the gateway alias.
+    # No Docker socket is mounted: Docker discovery stays disabled in
+    # this bundle (see README for the socket-proxy upgrade path).
+    extra_hosts:
+      - host.docker.internal:host-gateway

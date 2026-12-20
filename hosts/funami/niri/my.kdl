@@ -1,0 +1,5 @@
+// Personal Niri session with the Quickshell configuration in this checkout.
+include "config.kdl"
+include "rose-pine.kdl"
+
+spawn-at-startup "qs" "-c" "my"

@@ -1,0 +1,11 @@
+services:
+  vaultwarden:
+    image: vaultwarden/server:1.37.5
+    restart: unless-stopped
+    env_file:
+      - ${PUBLIC_ENV_FILE}
+      - ${SECRET_ENV_FILE}
+    volumes:
+      - /data/apps/vaultwarden/data:/data
+    ports:
+      - 127.0.0.1:8222:80

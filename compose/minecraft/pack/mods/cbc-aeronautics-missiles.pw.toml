@@ -1,0 +1,13 @@
+name = "CBC Aeronautics Missiles"
+filename = "cbcaeronauticsmissiles-0.2.0.jar"
+side = "both"
+
+[download]
+url = "https://www.curseforge.com/api/v1/mods/1654531/files/8746555/download"
+hash-format = "sha1"
+hash = "0c6c2322d038bb97a1abfb99d1cba6134fc783f5"
+
+[update]
+[update.curseforge]
+file-id = 8746555
+project-id = 1654531

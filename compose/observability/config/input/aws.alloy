@@ -1,0 +1,115 @@
+declare "pipeline" {
+	argument "enabled" { }
+
+	// AWS CloudWatch input はdisabled時にreceiver自体を生成しない。
+	// experimental receiverのため、module内ではdeclare sink経由で遅延生成する
+	// （import.stringの内容はmodule扱いになり、declare/import以外を置けない）。
+	import.string "selected" {
+		content = {
+			"false" = `
+declare "sink" {
+	argument "enabled" {}
+}
+`,
+			"true" = `
+declare "sink" {
+	argument "enabled" {}
+
+	otelcol.storage.file "cloudwatch" {
+		directory        = "/var/lib/alloy/storage/aws-cloudwatch"
+		create_directory = true
+	}
+
+	otelcol.receiver.awscloudwatch "cloudwatch" {
+		region  = coalesce(sys.env("AWS_REGION"), "ap-northeast-1")
+		storage = otelcol.storage.file.cloudwatch.handler
+
+		debug_metrics {
+			disable_high_cardinality_metrics = true
+		}
+
+		logs {
+			poll_interval          = "60s"
+			max_events_per_request = 1000
+
+			groups {
+				autodiscover {
+					limit  = ` + coalesce(sys.env("AWS_CLOUDWATCH_MAX_GROUPS"), "100") + `
+					prefix = coalesce(sys.env("AWS_CLOUDWATCH_LOG_GROUP_PREFIX"), "")
+				}
+			}
+		}
+
+		output {
+			logs = [otelcol.processor.transform.cloudwatch_metadata.input]
+		}
+	}
+
+	// AWS receiverはexperimentalのため、cloud log本文をSaaSへ転送しない。
+	otelcol.processor.transform "cloudwatch_metadata" {
+		error_mode = "ignore"
+
+		log_statements {
+			context = "resource"
+			statements = [
+				"set(resource.attributes[\"source_platform\"], \"aws\")",
+				"set(resource.attributes[\"source_type\"], \"cloudwatch\")",
+				"set(resource.attributes[\"cloud_region\"], \"ap-northeast-1\")",
+			]
+		}
+
+		output {
+			logs = [otelcol.processor.filter.cloudwatch_enabled.input]
+		}
+	}
+
+	otelcol.processor.filter "cloudwatch_enabled" {
+		error_mode = "silent"
+
+		log_conditions {
+			context    = "resource"
+			conditions = ["not false"]
+		}
+
+		output {
+			logs = [otelcol.processor.memory_limiter.cloudwatch.input]
+		}
+	}
+
+	otelcol.processor.memory_limiter "cloudwatch" {
+		check_interval = "1s"
+		limit          = "512MiB"
+		spike_limit    = "128MiB"
+
+		output {
+			logs = [otelcol.processor.batch.cloudwatch.input]
+		}
+	}
+
+	otelcol.processor.batch "cloudwatch" {
+		timeout             = "5s"
+		send_batch_size     = 1000
+		send_batch_max_size = 1000
+
+		output {
+			logs = [otelcol.exporter.otlphttp.cloudwatch.input]
+		}
+	}
+
+	otelcol.exporter.otlphttp "cloudwatch" {
+		client {
+			endpoint = "http://victorialogs:9428"
+			headers = {
+				"VL-Stream-Fields" = "source_platform,source_type,cloud_region",
+			}
+		}
+		logs_endpoint = "http://victorialogs:9428/insert/opentelemetry/v1/logs"
+	}
+}
+`}[string.format("%t", argument.enabled.value == "true")]
+	}
+
+	selected.sink "cloudwatch" {
+		enabled = argument.enabled.value
+	}
+}

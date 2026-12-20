@@ -1,0 +1,2900 @@
+{
+  "__inputs": [
+    {
+      "name": "Datasource",
+      "label": "OCI Metrics",
+      "description": "",
+      "type": "datasource",
+      "pluginId": "oci-metrics-datasource",
+      "pluginName": "OCI Metrics"
+    }
+  ],
+  "__elements": {},
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "9.4.1"
+    },
+    {
+      "type": "datasource",
+      "id": "oci-metrics-datasource",
+      "name": "Oracle Cloud Infrastructure Metrics",
+      "version": "4.0.1"
+    },
+    {
+      "type": "panel",
+      "id": "stat",
+      "name": "Stat",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "timeseries",
+      "name": "Time series",
+      "version": ""
+    }
+  ],
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "target": {
+          "limit": 100,
+          "matchAny": false,
+          "tags": [],
+          "type": "dashboard"
+        },
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": false,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "id": 900,
+      "title": "Compartment overview (旧 OCI Monitoring)",
+      "type": "row",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "panels": []
+    },
+    {
+      "datasource": {
+        "type": "oci-metrics-datasource",
+        "uid": "${Datasource}"
+      },
+      "description": "OCI Monitoring 実測 (2026-11-23): CpuUtilization は namespace oci_vmi_resource_utilization にのみ存在し、dimension なしで compartment 全体の平均が返ることを SummarizeMetricsData と Grafana ds/query の両方で確認済み。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "percentage",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "#EAB839",
+                "value": 60
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 99
+      },
+      "id": 16,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "vertical",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "9.4.1",
+      "targets": [
+        {
+          "aggregation": "mean()",
+          "compartment": "$compartment",
+          "datasource": {
+            "type": "oci-metrics-datasource",
+            "uid": "${Datasource}"
+          },
+          "legendFormat": "{{metric}} - {{resourceDisplayName}}",
+          "metric": "CpuUtilization",
+          "namespace": "oci_vmi_resource_utilization",
+          "refId": "A",
+          "region": "$region",
+          "resolution": "auto",
+          "resourcegroup": "NoResourceGroup",
+          "tenancy": "ocid1.tenancy.oc1..aaaaaaaawmwvb3t3bnomvzhugulyyl3crqoqqzgtubwn3g3yicuq2d22nxpa",
+          "tenancymode": "single",
+          "window": "auto",
+          "interval": "5m",
+          "queryText": "CpuUtilization[5m].mean()"
+        }
+      ],
+      "title": "Compartment CPU utilization (all resources)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "oci-metrics-datasource",
+        "uid": "${Datasource}"
+      },
+      "description": "MemoryUtilization はこのテナンシーに存在しない (Oracle Cloud Agent の oci_computeagent namespace 自体が無い) ため、Memory パネルは CPU max に差し替えた (2026-11-23 実測)。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "percentage",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "#EAB839",
+                "value": 60
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 99
+      },
+      "id": 17,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "vertical",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "9.4.1",
+      "targets": [
+        {
+          "aggregation": "max()",
+          "compartment": "$compartment",
+          "datasource": {
+            "type": "oci-metrics-datasource",
+            "uid": "${Datasource}"
+          },
+          "legendFormat": "{{metric}} - {{resourceDisplayName}}",
+          "metric": "CpuUtilization",
+          "namespace": "oci_vmi_resource_utilization",
+          "refId": "A",
+          "region": "$region",
+          "resolution": "auto",
+          "resourcegroup": "NoResourceGroup",
+          "tenancy": "ocid1.tenancy.oc1..aaaaaaaawmwvb3t3bnomvzhugulyyl3crqoqqzgtubwn3g3yicuq2d22nxpa",
+          "tenancymode": "single",
+          "window": "auto",
+          "interval": "5m",
+          "queryText": "CpuUtilization[5m].max()"
+        }
+      ],
+      "title": "Compartment CPU utilization max (all resources)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "oci-metrics-datasource",
+        "uid": "${Datasource}"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "percentage",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "#EAB839",
+                "value": 60
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 3,
+        "x": 0,
+        "y": 0
+      },
+      "id": 11,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "vertical",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "9.4.1",
+      "targets": [
+        {
+          "aggregation": "mean()",
+          "compartment": "$compartment",
+          "datasource": {
+            "type": "oci-metrics-datasource",
+            "uid": "${Datasource}"
+          },
+          "legendFormat": "{{metric}} - {{resourceId}}",
+          "metric": "CpuUtilization",
+          "namespace": "oci_vmi_resource_utilization",
+          "refId": "A",
+          "region": "$region",
+          "resolution": "auto",
+          "resourcegroup": "NoResourceGroup",
+          "tenancy": "ocid1.tenancy.oc1..aaaaaaaawmwvb3t3bnomvzhugulyyl3crqoqqzgtubwn3g3yicuq2d22nxpa",
+          "tenancymode": "single",
+          "window": "auto",
+          "interval": "5m",
+          "queryText": "CpuUtilization[5m].mean()"
+        }
+      ],
+      "title": "CPU utilization (mean)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "oci-metrics-datasource",
+        "uid": "${Datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 27,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 10,
+        "x": 3,
+        "y": 0
+      },
+      "id": 2,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max",
+            "min"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "aggregation": "mean()",
+          "compartment": "$compartment",
+          "datasource": {
+            "type": "oci-metrics-datasource",
+            "uid": "${Datasource}"
+          },
+          "legendFormat": "{{metric}} - {{resourceId}}",
+          "metric": "CpuUtilization",
+          "namespace": "oci_vmi_resource_utilization",
+          "refId": "A",
+          "region": "$region",
+          "resolution": "auto",
+          "resourcegroup": "NoResourceGroup",
+          "tenancy": "ocid1.tenancy.oc1..aaaaaaaawmwvb3t3bnomvzhugulyyl3crqoqqzgtubwn3g3yicuq2d22nxpa",
+          "tenancymode": "single",
+          "window": "auto",
+          "interval": "5m",
+          "queryText": "CpuUtilization[5m].mean()"
+        }
+      ],
+      "title": "CPU utilization",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "oci-metrics-datasource",
+        "uid": "${Datasource}"
+      },
+      "description": "旧 LoadAverage は oci_computeagent 専用メトリクスで、このホストには Oracle Cloud Agent が無く実在しないため、実在する oci_vcn の VnicConntrackUtilPercent へ差し替えた（2026-11-24 実測）。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 27,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 11,
+        "x": 13,
+        "y": 0
+      },
+      "id": 9,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max",
+            "min"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "aggregation": "mean()",
+          "compartment": "$compartment",
+          "datasource": {
+            "type": "oci-metrics-datasource",
+            "uid": "${Datasource}"
+          },
+          "legendFormat": "{{metric}} - {{resourceId}}",
+          "metric": "VnicConntrackUtilPercent",
+          "namespace": "oci_vcn",
+          "refId": "A",
+          "region": "$region",
+          "resolution": "auto",
+          "resourcegroup": "NoResourceGroup",
+          "tenancy": "ocid1.tenancy.oc1..aaaaaaaawmwvb3t3bnomvzhugulyyl3crqoqqzgtubwn3g3yicuq2d22nxpa",
+          "tenancymode": "single",
+          "window": "auto",
+          "interval": "5m",
+          "queryText": "VnicConntrackUtilPercent[5m].mean()"
+        }
+      ],
+      "title": "VNIC conntrack utilization %",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "oci-metrics-datasource",
+        "uid": "${Datasource}"
+      },
+      "description": "旧 MemoryUtilization は全 namespace に存在しない（2026-11-23 実測）ため、実在する oci_blockstore の VolumeThrottledIOs へ差し替えた。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "percentage",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "#EAB839",
+                "value": 60
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 3,
+        "x": 0,
+        "y": 7
+      },
+      "id": 14,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "vertical",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "9.4.1",
+      "targets": [
+        {
+          "aggregation": "mean()",
+          "compartment": "$compartment",
+          "datasource": {
+            "type": "oci-metrics-datasource",
+            "uid": "${Datasource}"
+          },
+          "legendFormat": "{{metric}} - {{resourceId}}",
+          "metric": "VolumeThrottledIOs",
+          "namespace": "oci_blockstore",
+          "refId": "A",
+          "region": "$region",
+          "resolution": "auto",
+          "resourcegroup": "NoResourceGroup",
+          "tenancy": "ocid1.tenancy.oc1..aaaaaaaawmwvb3t3bnomvzhugulyyl3crqoqqzgtubwn3g3yicuq2d22nxpa",
+          "tenancymode": "single",
+          "window": "auto",
+          "interval": "5m",
+          "queryText": "VolumeThrottledIOs[5m].mean()"
+        }
+      ],
+      "title": "Disk throttled IOs (mean)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "oci-metrics-datasource",
+        "uid": "${Datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds",
+            "seriesBy": "last"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 27,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "#EAB839",
+                "value": 60
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 21,
+        "x": 3,
+        "y": 7
+      },
+      "id": 3,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max",
+            "min"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "aggregation": "mean()",
+          "compartment": "$compartment",
+          "datasource": {
+            "type": "oci-metrics-datasource",
+            "uid": "${Datasource}"
+          },
+          "legendFormat": "{{metric}} - {{resourceId}}",
+          "metric": "VolumeReadThroughput",
+          "namespace": "oci_blockstore",
+          "refId": "A",
+          "region": "$region",
+          "resolution": "auto",
+          "resourcegroup": "NoResourceGroup",
+          "tenancy": "ocid1.tenancy.oc1..aaaaaaaawmwvb3t3bnomvzhugulyyl3crqoqqzgtubwn3g3yicuq2d22nxpa",
+          "tenancymode": "single",
+          "window": "auto",
+          "interval": "5m",
+          "queryText": "VolumeReadThroughput[5m].mean()"
+        },
+        {
+          "aggregation": "mean()",
+          "compartment": "$compartment",
+          "datasource": {
+            "type": "oci-metrics-datasource",
+            "uid": "${Datasource}"
+          },
+          "legendFormat": "{{metric}} - {{resourceId}}",
+          "metric": "VolumeWriteThroughput",
+          "namespace": "oci_blockstore",
+          "refId": "B",
+          "region": "$region",
+          "resolution": "auto",
+          "resourcegroup": "NoResourceGroup",
+          "tenancy": "ocid1.tenancy.oc1..aaaaaaaawmwvb3t3bnomvzhugulyyl3crqoqqzgtubwn3g3yicuq2d22nxpa",
+          "tenancymode": "single",
+          "window": "auto",
+          "interval": "5m",
+          "queryText": "VolumeWriteThroughput[5m].mean()"
+        }
+      ],
+      "title": "Disk throughput (read / write)",
+      "type": "timeseries",
+      "description": "旧 MemoryUtilization は全 namespace に存在しないため、実在する oci_blockstore の VolumeRead/WriteThroughput へ差し替えた。"
+    },
+    {
+      "datasource": {
+        "type": "oci-metrics-datasource",
+        "uid": "${Datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 18,
+            "gradientMode": "hue",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "rps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 13
+      },
+      "id": 5,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max",
+            "min"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "aggregation": "mean()",
+          "compartment": "$compartment",
+          "datasource": {
+            "type": "oci-metrics-datasource",
+            "uid": "${Datasource}"
+          },
+          "legendFormat": "{{metric}} - {{resourceId}}",
+          "metric": "VolumeReadOps",
+          "namespace": "oci_blockstore",
+          "refId": "A",
+          "region": "$region",
+          "resolution": "auto",
+          "resourcegroup": "NoResourceGroup",
+          "tenancy": "ocid1.tenancy.oc1..aaaaaaaawmwvb3t3bnomvzhugulyyl3crqoqqzgtubwn3g3yicuq2d22nxpa",
+          "tenancymode": "single",
+          "window": "auto",
+          "interval": "5m",
+          "queryText": "VolumeReadOps[5m].mean()"
+        }
+      ],
+      "title": "Disk read IOPS",
+      "type": "timeseries",
+      "description": "旧 DiskIopsRead は oci_computeagent の名称で実在しないため、oci_blockstore の VolumeReadOps へ差し替えた。"
+    },
+    {
+      "datasource": {
+        "type": "oci-metrics-datasource",
+        "uid": "${Datasource}"
+      },
+      "description": "旧 DiskIopsWritten は oci_computeagent の名称で実在しないため、oci_blockstore の VolumeWriteOps へ差し替えた。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "wps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 13
+      },
+      "id": 13,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max",
+            "min"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "aggregation": "mean()",
+          "compartment": "$compartment",
+          "datasource": {
+            "type": "oci-metrics-datasource",
+            "uid": "${Datasource}"
+          },
+          "legendFormat": "{{metric}} - {{resourceId}}",
+          "metric": "VolumeWriteOps",
+          "namespace": "oci_blockstore",
+          "refId": "A",
+          "region": "$region",
+          "resolution": "auto",
+          "resourcegroup": "NoResourceGroup",
+          "tenancy": "ocid1.tenancy.oc1..aaaaaaaawmwvb3t3bnomvzhugulyyl3crqoqqzgtubwn3g3yicuq2d22nxpa",
+          "tenancymode": "single",
+          "window": "auto",
+          "interval": "5m",
+          "queryText": "VolumeWriteOps[5m].mean()"
+        }
+      ],
+      "title": "Disk write IOPS",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "oci-metrics-datasource",
+        "uid": "${Datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "Bps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 22
+      },
+      "id": 7,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max",
+            "min"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "aggregation": "mean()",
+          "compartment": "$compartment",
+          "datasource": {
+            "type": "oci-metrics-datasource",
+            "uid": "${Datasource}"
+          },
+          "legendFormat": "{{metric}} - {{resourceId}}",
+          "metric": "VnicFromNetworkBytes",
+          "namespace": "oci_vcn",
+          "refId": "A",
+          "region": "$region",
+          "resolution": "auto",
+          "resourcegroup": "NoResourceGroup",
+          "tenancy": "ocid1.tenancy.oc1..aaaaaaaawmwvb3t3bnomvzhugulyyl3crqoqqzgtubwn3g3yicuq2d22nxpa",
+          "tenancymode": "single",
+          "window": "auto",
+          "interval": "5m",
+          "queryText": "VnicFromNetworkBytes[5m].mean()"
+        }
+      ],
+      "title": "Network receive bytes (VNIC)",
+      "type": "timeseries",
+      "description": "旧 NetworksBytesIn は oci_computeagent の名称で実在しないため、oci_vcn の VnicFromNetworkBytes へ差し替えた。"
+    },
+    {
+      "datasource": {
+        "type": "oci-metrics-datasource",
+        "uid": "${Datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "Bps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 22
+      },
+      "id": 15,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max",
+            "min"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "aggregation": "mean()",
+          "compartment": "$compartment",
+          "datasource": {
+            "type": "oci-metrics-datasource",
+            "uid": "${Datasource}"
+          },
+          "legendFormat": "{{metric}} - {{resourceId}}",
+          "metric": "VnicToNetworkBytes",
+          "namespace": "oci_vcn",
+          "refId": "A",
+          "region": "$region",
+          "resolution": "auto",
+          "resourcegroup": "NoResourceGroup",
+          "tenancy": "ocid1.tenancy.oc1..aaaaaaaawmwvb3t3bnomvzhugulyyl3crqoqqzgtubwn3g3yicuq2d22nxpa",
+          "tenancymode": "single",
+          "window": "auto",
+          "interval": "5m",
+          "queryText": "VnicToNetworkBytes[5m].mean()"
+        }
+      ],
+      "title": "Network transmit bytes (VNIC)",
+      "type": "timeseries",
+      "description": "旧 NetworksBytesOut は oci_computeagent の名称で実在しないため、oci_vcn の VnicToNetworkBytes へ差し替えた。"
+    },
+    {
+      "id": 901,
+      "title": "Network — Internet Gateway / VCN drops / subnet IP",
+      "type": "row",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 107
+      },
+      "panels": []
+    },
+    {
+      "datasource": {
+        "type": "oci-metrics-datasource",
+        "uid": "${Datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "Bps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 8,
+        "x": 0,
+        "y": 108
+      },
+      "id": 101,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max",
+            "min"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "aggregation": "mean()",
+          "compartment": "$compartment",
+          "datasource": {
+            "type": "oci-metrics-datasource",
+            "uid": "${Datasource}"
+          },
+          "legendFormat": "{{metric}} - {{resourceId}}",
+          "metric": "BytesFromIgw",
+          "namespace": "oci_internet_gateway",
+          "refId": "A",
+          "region": "$region",
+          "resolution": "auto",
+          "resourcegroup": "NoResourceGroup",
+          "tenancy": "ocid1.tenancy.oc1..aaaaaaaawmwvb3t3bnomvzhugulyyl3crqoqqzgtubwn3g3yicuq2d22nxpa",
+          "tenancymode": "single",
+          "window": "auto",
+          "interval": "5m",
+          "queryText": "BytesFromIgw[5m].mean()"
+        },
+        {
+          "aggregation": "mean()",
+          "compartment": "$compartment",
+          "datasource": {
+            "type": "oci-metrics-datasource",
+            "uid": "${Datasource}"
+          },
+          "legendFormat": "{{metric}} - {{resourceId}}",
+          "metric": "BytesToIgw",
+          "namespace": "oci_internet_gateway",
+          "refId": "B",
+          "region": "$region",
+          "resolution": "auto",
+          "resourcegroup": "NoResourceGroup",
+          "tenancy": "ocid1.tenancy.oc1..aaaaaaaawmwvb3t3bnomvzhugulyyl3crqoqqzgtubwn3g3yicuq2d22nxpa",
+          "tenancymode": "single",
+          "window": "auto",
+          "interval": "5m",
+          "queryText": "BytesToIgw[5m].mean()"
+        }
+      ],
+      "title": "Internet Gateway bytes",
+      "type": "timeseries",
+      "description": "IGW を通過したバイト数。実在を oci CLI metric list + Grafana /api/ds/query で確認済み (2026-11-24)。"
+    },
+    {
+      "datasource": {
+        "type": "oci-metrics-datasource",
+        "uid": "${Datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "pps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 8,
+        "x": 8,
+        "y": 108
+      },
+      "id": 102,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max",
+            "min"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "aggregation": "mean()",
+          "compartment": "$compartment",
+          "datasource": {
+            "type": "oci-metrics-datasource",
+            "uid": "${Datasource}"
+          },
+          "legendFormat": "{{metric}} - {{resourceId}}",
+          "metric": "PacketsFromIgw",
+          "namespace": "oci_internet_gateway",
+          "refId": "A",
+          "region": "$region",
+          "resolution": "auto",
+          "resourcegroup": "NoResourceGroup",
+          "tenancy": "ocid1.tenancy.oc1..aaaaaaaawmwvb3t3bnomvzhugulyyl3crqoqqzgtubwn3g3yicuq2d22nxpa",
+          "tenancymode": "single",
+          "window": "auto",
+          "interval": "5m",
+          "queryText": "PacketsFromIgw[5m].mean()"
+        },
+        {
+          "aggregation": "mean()",
+          "compartment": "$compartment",
+          "datasource": {
+            "type": "oci-metrics-datasource",
+            "uid": "${Datasource}"
+          },
+          "legendFormat": "{{metric}} - {{resourceId}}",
+          "metric": "PacketsToIgw",
+          "namespace": "oci_internet_gateway",
+          "refId": "B",
+          "region": "$region",
+          "resolution": "auto",
+          "resourcegroup": "NoResourceGroup",
+          "tenancy": "ocid1.tenancy.oc1..aaaaaaaawmwvb3t3bnomvzhugulyyl3crqoqqzgtubwn3g3yicuq2d22nxpa",
+          "tenancymode": "single",
+          "window": "auto",
+          "interval": "5m",
+          "queryText": "PacketsToIgw[5m].mean()"
+        }
+      ],
+      "title": "Internet Gateway packets",
+      "type": "timeseries",
+      "description": "IGW を通過したパケット数。実在を oci CLI metric list + Grafana /api/ds/query で確認済み (2026-11-24)。"
+    },
+    {
+      "datasource": {
+        "type": "oci-metrics-datasource",
+        "uid": "${Datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 8,
+        "x": 16,
+        "y": 108
+      },
+      "id": 103,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max",
+            "min"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "aggregation": "mean()",
+          "compartment": "$compartment",
+          "datasource": {
+            "type": "oci-metrics-datasource",
+            "uid": "${Datasource}"
+          },
+          "legendFormat": "{{metric}} - {{resourceId}}",
+          "metric": "PacketDropsToIgw",
+          "namespace": "oci_internet_gateway",
+          "refId": "A",
+          "region": "$region",
+          "resolution": "auto",
+          "resourcegroup": "NoResourceGroup",
+          "tenancy": "ocid1.tenancy.oc1..aaaaaaaawmwvb3t3bnomvzhugulyyl3crqoqqzgtubwn3g3yicuq2d22nxpa",
+          "tenancymode": "single",
+          "window": "auto",
+          "interval": "5m",
+          "queryText": "PacketDropsToIgw[5m].mean()"
+        }
+      ],
+      "title": "Internet Gateway packet drops (to IGW)",
+      "type": "timeseries",
+      "description": "IGW 向けにドロップされたパケット。平時はほぼ 0 で、点が疎らなのは実態どおり。実在を oci CLI metric list + Grafana /api/ds/query で確認済み (2026-11-24)。"
+    },
+    {
+      "datasource": {
+        "type": "oci-metrics-datasource",
+        "uid": "${Datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 118
+      },
+      "id": 104,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max",
+            "min"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "aggregation": "mean()",
+          "compartment": "$compartment",
+          "datasource": {
+            "type": "oci-metrics-datasource",
+            "uid": "${Datasource}"
+          },
+          "legendFormat": "{{metric}} - {{resourceId}}",
+          "metric": "VnicIngressDropsSecurityList",
+          "namespace": "oci_vcn",
+          "refId": "A",
+          "region": "$region",
+          "resolution": "auto",
+          "resourcegroup": "NoResourceGroup",
+          "tenancy": "ocid1.tenancy.oc1..aaaaaaaawmwvb3t3bnomvzhugulyyl3crqoqqzgtubwn3g3yicuq2d22nxpa",
+          "tenancymode": "single",
+          "window": "auto",
+          "interval": "5m",
+          "queryText": "VnicIngressDropsSecurityList[5m].mean()"
+        },
+        {
+          "aggregation": "mean()",
+          "compartment": "$compartment",
+          "datasource": {
+            "type": "oci-metrics-datasource",
+            "uid": "${Datasource}"
+          },
+          "legendFormat": "{{metric}} - {{resourceId}}",
+          "metric": "VnicEgressDropsSecurityList",
+          "namespace": "oci_vcn",
+          "refId": "B",
+          "region": "$region",
+          "resolution": "auto",
+          "resourcegroup": "NoResourceGroup",
+          "tenancy": "ocid1.tenancy.oc1..aaaaaaaawmwvb3t3bnomvzhugulyyl3crqoqqzgtubwn3g3yicuq2d22nxpa",
+          "tenancymode": "single",
+          "window": "auto",
+          "interval": "5m",
+          "queryText": "VnicEgressDropsSecurityList[5m].mean()"
+        }
+      ],
+      "title": "VNIC security-list drops",
+      "type": "timeseries",
+      "description": "Security List で拒否された VNIC トラフィック。Flow Logs (Logging 側、拒否全件記録) と対で見る。実在を oci CLI metric list + Grafana /api/ds/query で確認済み (2026-11-24)。"
+    },
+    {
+      "datasource": {
+        "type": "oci-metrics-datasource",
+        "uid": "${Datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 118
+      },
+      "id": 105,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max",
+            "min"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "aggregation": "mean()",
+          "compartment": "$compartment",
+          "datasource": {
+            "type": "oci-metrics-datasource",
+            "uid": "${Datasource}"
+          },
+          "legendFormat": "{{metric}} - {{resourceId}}",
+          "metric": "SubnetIpUtilization",
+          "namespace": "oci_vcnip",
+          "refId": "A",
+          "region": "$region",
+          "resolution": "auto",
+          "resourcegroup": "NoResourceGroup",
+          "tenancy": "ocid1.tenancy.oc1..aaaaaaaawmwvb3t3bnomvzhugulyyl3crqoqqzgtubwn3g3yicuq2d22nxpa",
+          "tenancymode": "single",
+          "window": "auto",
+          "interval": "5m",
+          "queryText": "SubnetIpUtilization[5m].mean()"
+        }
+      ],
+      "title": "Subnet IP utilization %",
+      "type": "timeseries",
+      "description": "サブネットごとの IP 使用率。proxy pool の消費もここに出る。実在を oci CLI metric list + Grafana /api/ds/query で確認済み (2026-11-24)。"
+    },
+    {
+      "id": 902,
+      "title": "Storage & platform services",
+      "type": "row",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 128
+      },
+      "panels": []
+    },
+    {
+      "datasource": {
+        "type": "oci-metrics-datasource",
+        "uid": "${Datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 129
+      },
+      "id": 106,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max",
+            "min"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "aggregation": "mean()",
+          "compartment": "$compartment",
+          "datasource": {
+            "type": "oci-metrics-datasource",
+            "uid": "${Datasource}"
+          },
+          "legendFormat": "{{metric}} - {{resourceId}}",
+          "metric": "StoredBytes",
+          "namespace": "oci_objectstorage",
+          "refId": "A",
+          "region": "$region",
+          "resolution": "auto",
+          "resourcegroup": "NoResourceGroup",
+          "tenancy": "ocid1.tenancy.oc1..aaaaaaaawmwvb3t3bnomvzhugulyyl3crqoqqzgtubwn3g3yicuq2d22nxpa",
+          "tenancymode": "single",
+          "window": "auto",
+          "interval": "5m",
+          "queryText": "StoredBytes[5m].mean()"
+        }
+      ],
+      "title": "Object Storage stored bytes (per bucket)",
+      "type": "timeseries",
+      "description": "バケット別保存量。tofu-state と minecraft-pack の2本。実在を oci CLI metric list + Grafana /api/ds/query で確認済み (2026-11-24)。"
+    },
+    {
+      "datasource": {
+        "type": "oci-metrics-datasource",
+        "uid": "${Datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 129
+      },
+      "id": 107,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max",
+            "min"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "aggregation": "mean()",
+          "compartment": "$compartment",
+          "datasource": {
+            "type": "oci-metrics-datasource",
+            "uid": "${Datasource}"
+          },
+          "legendFormat": "{{metric}} - {{resourceId}}",
+          "metric": "ObjectCount",
+          "namespace": "oci_objectstorage",
+          "refId": "A",
+          "region": "$region",
+          "resolution": "auto",
+          "resourcegroup": "NoResourceGroup",
+          "tenancy": "ocid1.tenancy.oc1..aaaaaaaawmwvb3t3bnomvzhugulyyl3crqoqqzgtubwn3g3yicuq2d22nxpa",
+          "tenancymode": "single",
+          "window": "auto",
+          "interval": "5m",
+          "queryText": "ObjectCount[5m].mean()"
+        }
+      ],
+      "title": "Object Storage object count",
+      "type": "timeseries",
+      "description": "バケット別オブジェクト数。実在を oci CLI metric list + Grafana /api/ds/query で確認済み (2026-11-24)。"
+    },
+    {
+      "datasource": {
+        "type": "oci-metrics-datasource",
+        "uid": "${Datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 8,
+        "x": 0,
+        "y": 139
+      },
+      "id": 108,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max",
+            "min"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "aggregation": "mean()",
+          "compartment": "$compartment",
+          "datasource": {
+            "type": "oci-metrics-datasource",
+            "uid": "${Datasource}"
+          },
+          "legendFormat": "{{metric}} - {{resourceId}}",
+          "metric": "AllRequests",
+          "namespace": "oci_objectstorage",
+          "refId": "A",
+          "region": "$region",
+          "resolution": "auto",
+          "resourcegroup": "NoResourceGroup",
+          "tenancy": "ocid1.tenancy.oc1..aaaaaaaawmwvb3t3bnomvzhugulyyl3crqoqqzgtubwn3g3yicuq2d22nxpa",
+          "tenancymode": "single",
+          "window": "auto",
+          "interval": "5m",
+          "queryText": "AllRequests[5m].mean()"
+        }
+      ],
+      "title": "Object Storage requests",
+      "type": "timeseries",
+      "description": "全リクエスト数 (5分平均)。tofu plan/apply の state 読み書きもここに出る。実在を oci CLI metric list + Grafana /api/ds/query で確認済み (2026-11-24)。"
+    },
+    {
+      "datasource": {
+        "type": "oci-metrics-datasource",
+        "uid": "${Datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 8,
+        "x": 8,
+        "y": 139
+      },
+      "id": 109,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max",
+            "min"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "aggregation": "mean()",
+          "compartment": "$compartment",
+          "datasource": {
+            "type": "oci-metrics-datasource",
+            "uid": "${Datasource}"
+          },
+          "legendFormat": "{{metric}} - {{resourceId}}",
+          "metric": "ClientErrors",
+          "namespace": "oci_objectstorage",
+          "refId": "A",
+          "region": "$region",
+          "resolution": "auto",
+          "resourcegroup": "NoResourceGroup",
+          "tenancy": "ocid1.tenancy.oc1..aaaaaaaawmwvb3t3bnomvzhugulyyl3crqoqqzgtubwn3g3yicuq2d22nxpa",
+          "tenancymode": "single",
+          "window": "auto",
+          "interval": "5m",
+          "queryText": "ClientErrors[5m].mean()"
+        }
+      ],
+      "title": "Object Storage client errors",
+      "type": "timeseries",
+      "description": "4xx 系エラー。平時はほぼ 0。実在を oci CLI metric list + Grafana /api/ds/query で確認済み (2026-11-24)。"
+    },
+    {
+      "datasource": {
+        "type": "oci-metrics-datasource",
+        "uid": "${Datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 8,
+        "x": 16,
+        "y": 139
+      },
+      "id": 110,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max",
+            "min"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "aggregation": "mean()",
+          "compartment": "$compartment",
+          "datasource": {
+            "type": "oci-metrics-datasource",
+            "uid": "${Datasource}"
+          },
+          "legendFormat": "{{metric}} - {{resourceId}}",
+          "metric": "InstanceAccessibilityStatus",
+          "namespace": "oci_compute_instance_health",
+          "refId": "A",
+          "region": "$region",
+          "resolution": "auto",
+          "resourcegroup": "NoResourceGroup",
+          "tenancy": "ocid1.tenancy.oc1..aaaaaaaawmwvb3t3bnomvzhugulyyl3crqoqqzgtubwn3g3yicuq2d22nxpa",
+          "tenancymode": "single",
+          "window": "auto",
+          "interval": "5m",
+          "queryText": "InstanceAccessibilityStatus[5m].mean()"
+        }
+      ],
+      "title": "Instance accessibility status",
+      "type": "timeseries",
+      "description": "1 = 到達可能。インスタンス健全性の OCI 側シグナル。実在を oci CLI metric list + Grafana /api/ds/query で確認済み (2026-11-24)。"
+    },
+    {
+      "datasource": {
+        "type": "oci-metrics-datasource",
+        "uid": "${Datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 149
+      },
+      "id": 111,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max",
+            "min"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "aggregation": "mean()",
+          "compartment": "$compartment",
+          "datasource": {
+            "type": "oci-metrics-datasource",
+            "uid": "${Datasource}"
+          },
+          "legendFormat": "{{metric}} - {{resourceId}}",
+          "metric": "GetSecretBundle",
+          "namespace": "oci_secrets",
+          "refId": "A",
+          "region": "$region",
+          "resolution": "auto",
+          "resourcegroup": "NoResourceGroup",
+          "tenancy": "ocid1.tenancy.oc1..aaaaaaaawmwvb3t3bnomvzhugulyyl3crqoqqzgtubwn3g3yicuq2d22nxpa",
+          "tenancymode": "single",
+          "window": "auto",
+          "interval": "5m",
+          "queryText": "GetSecretBundle[5m].mean()"
+        }
+      ],
+      "title": "Vault secret bundle reads",
+      "type": "timeseries",
+      "description": "Vault からの secret 取得回数。compose-runtime の実体化や Terraform の参照で増える。実在を oci CLI metric list + Grafana /api/ds/query で確認済み (2026-11-24)。"
+    },
+    {
+      "datasource": {
+        "type": "oci-metrics-datasource",
+        "uid": "${Datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 149
+      },
+      "id": 112,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max",
+            "min"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "aggregation": "mean()",
+          "compartment": "$compartment",
+          "datasource": {
+            "type": "oci-metrics-datasource",
+            "uid": "${Datasource}"
+          },
+          "legendFormat": "{{metric}} - {{resourceId}}",
+          "metric": "activeSessions",
+          "namespace": "oci_bastion",
+          "refId": "A",
+          "region": "$region",
+          "resolution": "auto",
+          "resourcegroup": "NoResourceGroup",
+          "tenancy": "ocid1.tenancy.oc1..aaaaaaaawmwvb3t3bnomvzhugulyyl3crqoqqzgtubwn3g3yicuq2d22nxpa",
+          "tenancymode": "single",
+          "window": "auto",
+          "interval": "5m",
+          "queryText": "activeSessions[5m].mean()"
+        }
+      ],
+      "title": "Bastion active sessions",
+      "type": "timeseries",
+      "description": "緊急経路 Bastion のアクティブセッション数。平時は 0 が正常。実在を oci CLI metric list + Grafana /api/ds/query で確認済み (2026-11-24)。"
+    },
+    {
+      "id": 903,
+      "title": "FinOps — cost & Always Free usage",
+      "type": "row",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 159
+      },
+      "panels": []
+    },
+    {
+      "id": 113,
+      "type": "text",
+      "title": "Budget & free-tier status",
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 160
+      },
+      "options": {
+        "content": "### Budget (安全網)\n- Budget `example-budget`: **1 JPY**、アラートは FORECAST / ABSOLUTE とも **0.01** で発火 → user@example.com\n- 何か課金が発生すればこのアラートが最初に鳴る。Flow Logs 有効化時の安全網も兼ねる\n- 課金実績チェック (2026-11-24, Usage API): 直近7日は全サービス **0 JPY**\n\n### Always Free 枠 (消費の見方)\n| 枠 | 上限 | 見る場所 |\n|---|---|---|\n| Block Storage 合計 | 200 GB | コンソール / terraform |\n| Volume backup | 5 本 | terraform/oci storage.tf |\n| A1.Flex | 4 OCPU / 24 GB | コンソール |\n| Object Storage (Standard) | 10 GB | 右の StoredBytes |\n| Logging 保存 | 10 GB/月 (全ログ共有) | OCI Logging コンソール |\n\n### コスト系列 (計画)\nUsage API の日次 poller (oci-arm、instance principal) を設計済み。土台の policy\n`instance_observability_read` (read usage-reports / log-groups / log-content) は\nTerraform で付与済み。poller が入るまでは右の Monitoring 系 usage で代替する。\n設計詳細: `~/workspace/servers/oci-observability-free-tier-2026-11-24.md`\n",
+        "mode": "markdown"
+      }
+    },
+    {
+      "datasource": {
+        "type": "oci-metrics-datasource",
+        "uid": "${Datasource}"
+      },
+      "description": "Always Free 10 GB 枠との対比用。バケット別に最新値を表示。実在を oci CLI metric list + Grafana /api/ds/query で確認済み (2026-11-24)。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 6,
+        "x": 12,
+        "y": 160
+      },
+      "id": 114,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "vertical",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "9.4.1",
+      "targets": [
+        {
+          "aggregation": "mean()",
+          "compartment": "$compartment",
+          "datasource": {
+            "type": "oci-metrics-datasource",
+            "uid": "${Datasource}"
+          },
+          "legendFormat": "{{metric}} - {{resourceId}}",
+          "metric": "StoredBytes",
+          "namespace": "oci_objectstorage",
+          "refId": "A",
+          "region": "$region",
+          "resolution": "auto",
+          "resourcegroup": "NoResourceGroup",
+          "tenancy": "ocid1.tenancy.oc1..aaaaaaaawmwvb3t3bnomvzhugulyyl3crqoqqzgtubwn3g3yicuq2d22nxpa",
+          "tenancymode": "single",
+          "window": "auto",
+          "interval": "5m",
+          "queryText": "StoredBytes[5m].mean()"
+        }
+      ],
+      "title": "Object Storage stored bytes (latest)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "oci-metrics-datasource",
+        "uid": "${Datasource}"
+      },
+      "description": "バケット別オブジェクト数の最新値。実在を oci CLI metric list + Grafana /api/ds/query で確認済み (2026-11-24)。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 6,
+        "x": 18,
+        "y": 160
+      },
+      "id": 115,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "vertical",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "9.4.1",
+      "targets": [
+        {
+          "aggregation": "mean()",
+          "compartment": "$compartment",
+          "datasource": {
+            "type": "oci-metrics-datasource",
+            "uid": "${Datasource}"
+          },
+          "legendFormat": "{{metric}} - {{resourceId}}",
+          "metric": "ObjectCount",
+          "namespace": "oci_objectstorage",
+          "refId": "A",
+          "region": "$region",
+          "resolution": "auto",
+          "resourcegroup": "NoResourceGroup",
+          "tenancy": "ocid1.tenancy.oc1..aaaaaaaawmwvb3t3bnomvzhugulyyl3crqoqqzgtubwn3g3yicuq2d22nxpa",
+          "tenancymode": "single",
+          "window": "auto",
+          "interval": "5m",
+          "queryText": "ObjectCount[5m].mean()"
+        }
+      ],
+      "title": "Object Storage objects (latest)",
+      "type": "stat"
+    }
+  ],
+  "refresh": "",
+  "revision": 1,
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": [
+    "oci",
+    "cloud",
+    "compute"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "selected": true,
+          "text": "OCI Metrics",
+          "value": "OCI Metrics"
+        },
+        "hide": 0,
+        "includeAll": false,
+        "label": "Datasource",
+        "multi": false,
+        "name": "Datasource",
+        "options": [],
+        "query": "oci-metrics-datasource",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "type": "datasource"
+      },
+      {
+        "current": {},
+        "datasource": {
+          "type": "oci-metrics-datasource",
+          "uid": "${Datasource}"
+        },
+        "definition": "regions()",
+        "hide": 2,
+        "includeAll": false,
+        "label": "region",
+        "multi": false,
+        "name": "region",
+        "options": [],
+        "query": "regions()",
+        "refresh": 1,
+        "regex": "/sa-saopaulo-1/",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "current": {},
+        "datasource": {
+          "type": "oci-metrics-datasource",
+          "uid": "${Datasource}"
+        },
+        "definition": "compartments()",
+        "hide": 0,
+        "includeAll": false,
+        "label": "compartment",
+        "multi": false,
+        "name": "compartment",
+        "options": [],
+        "query": "compartments()",
+        "refresh": 1,
+        "regex": "//",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "current": {},
+        "datasource": {
+          "type": "oci-metrics-datasource",
+          "uid": "${Datasource}"
+        },
+        "definition": "namespaces($region,$compartment)",
+        "hide": 2,
+        "includeAll": false,
+        "label": "namespace",
+        "multi": false,
+        "name": "namespace",
+        "options": [],
+        "query": "namespaces($region,$compartment)",
+        "refresh": 1,
+        "regex": "/oci_vmi_resource_utilization/",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "current": {},
+        "datasource": {
+          "type": "oci-metrics-datasource",
+          "uid": "${Datasource}"
+        },
+        "definition": "resourcegroups($region, $compartment, $namespace)",
+        "hide": 2,
+        "includeAll": false,
+        "label": "resourcegroup",
+        "multi": false,
+        "name": "resourcegroup",
+        "options": [],
+        "query": "resourcegroups($region, $compartment, $namespace)",
+        "refresh": 1,
+        "regex": "/NoResourceGroup/",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "current": {},
+        "datasource": {
+          "type": "oci-metrics-datasource",
+          "uid": "${Datasource}"
+        },
+        "definition": "metrics($region,$compartment, $namespace, $resourcegroup)",
+        "description": "",
+        "hide": 2,
+        "includeAll": false,
+        "label": "metric",
+        "multi": false,
+        "name": "metric",
+        "options": [],
+        "query": "metrics($region,$compartment, $namespace, $resourcegroup)",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "current": {},
+        "datasource": {
+          "type": "oci-metrics-datasource",
+          "uid": "${Datasource}"
+        },
+        "definition": "dimensions($region, $compartment, $namespace, $metric, $resourcegroup)",
+        "hide": 2,
+        "includeAll": false,
+        "label": "dimensionKey",
+        "multi": false,
+        "name": "dimensionKey",
+        "options": [],
+        "query": "dimensions($region, $compartment, $namespace, $metric, $resourcegroup)",
+        "refresh": 1,
+        "regex": "/resourceDisplayName/",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "current": {},
+        "datasource": {
+          "type": "oci-metrics-datasource",
+          "uid": "${Datasource}"
+        },
+        "definition": "dimensionOptions($region,$compartment,$namespace,$metric,$dimensionKey,$resourcegroup)",
+        "hide": 0,
+        "includeAll": true,
+        "label": "VM",
+        "multi": false,
+        "name": "dimensionValue",
+        "options": [],
+        "query": "dimensionOptions($region,$compartment,$namespace,$metric,$dimensionKey,$resourcegroup)",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-3h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "",
+  "title": "OCI - Compute, Network & FinOps",
+  "uid": "oci-vm-metrics",
+  "version": 39,
+  "weekStart": "",
+  "description": "OCI Monitoring の compartment 全体ビュー（先頭2パネル）と oci-vm-metrics 由来の詳細パネルを統合した1枚。全 target は queryText（MQL）を持ち、namespace は実在確認済みのものだけを使う（oci_vmi_resource_utilization / oci_vcn / oci_blockstore）。CpuUtilization 以外の computeagent 系メトリクスはこのホストに agent が無く存在しないため、実在メトリクスへ差し替えたパネルがある（各パネルの説明参照）。 2026-11-24 拡張: Network 行 (IGW / VCN drops / subnet IP)、Storage & platform services 行 (Object Storage / instance health / Vault / Bastion)、FinOps 行 (Budget 導線 + usage) を追加。追加した全 target も /api/ds/query で実データ確認済み。"
+}

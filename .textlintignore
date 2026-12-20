@@ -1,0 +1,6 @@
+# 自 repo の文章ではないものは対象外にする
+# （他者 repo のクローン、devenv の生成物、依存解決先、terraform の取得物）
+.references/
+.devenv/
+node_modules/
+**/.terraform/

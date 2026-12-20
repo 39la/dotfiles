@@ -1,0 +1,38 @@
+{
+  "name": "portainer",
+  "statePaths": [
+    "/data/apps/portainer"
+  ],
+  "protectedStatePaths": [],
+  "networks": [],
+  "volumes": [],
+  "tmpfiles": [
+    "d /data/apps/portainer 0755 root root -",
+    "d /data/apps/portainer/data 0700 root root -"
+  ],
+  "tailnet": [
+    {
+      "httpsPort": 443,
+      "target": "https+insecure://127.0.0.1:9443"
+    }
+  ],
+  "secrets": [
+    {
+      "name": "portainer-api-key"
+    },
+    {
+      "name": "pocket-id-client-secret",
+      "generated": "ephemeral"
+    }
+  ],
+  "backup": {
+    "status": "unconfigured",
+    "class": "filesystem",
+    "consistency": "unverified",
+    "restore": "unverified",
+    "paths": [
+      "/data/apps/portainer"
+    ]
+  },
+  "prepareScript": "prepare.sh"
+}

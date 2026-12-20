@@ -1,0 +1,40 @@
+// Zed keymap
+//
+// For information on binding keys, see the Zed
+// documentation: https://zed.dev/docs/key-bindings
+//
+// To see the default key bindings run `zed: open default keymap`
+// from the command palette.
+[
+  {
+    "context": "Workspace",
+    "bindings": {
+      "cmd cmd": "file_finder::Toggle",
+      "shift shift": "command_palette::Toggle"
+    },
+  },
+  {
+    "context": "Editor && vim_mode == insert",
+    "bindings": {
+      // "j k": "vim::NormalBefore"
+      "j j": "vim::NormalBefore",
+      "alt-h": "vim::Left",
+      "alt-j": "vim::Down",
+      "alt-k": "vim::Up",
+      "alt-l": "vim::Right",
+      "alt-w": "vim::NextWordStart",
+      "alt-b": "vim::PreviousWordStart",
+      "alt-e": "vim::NextWordEnd"
+    },
+  },
+  {
+    // 意味わからんのでC-jとkに置き換える
+    "context": "Editor && vim_mode == normal",
+    "bindings": {
+      "ctrl-j": "vim::ScrollDown",
+      "ctrl-k": "vim::ScrollUp",
+      "ctrl-shift-j": "vim::PageDown",
+      "ctrl-shift-k": "vim::PageUp"
+    }
+  }
+]

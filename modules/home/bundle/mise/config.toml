@@ -1,0 +1,14 @@
+[tools]
+bun = "latest"
+node = "latest"
+rust = "stable"
+uv = "latest"
+biome = "latest"
+
+[env]
+_.file = [".env", ".env.toml"]  # プロジェクトの環境変数ファイルを読み込む
+
+[settings]
+experimental = true
+python.uv_venv_auto = true
+idiomatic_version_file_enable_tools = ["python", "rust"]

@@ -1,0 +1,14 @@
+# vmalert recording rules against VictoriaLogs (via vmauth):
+# convert log volume into metrics in VictoriaMetrics.
+# Log fields here use the Loki-push label names (service_name),
+# not the OTel names (service.name) from the upstream demo.
+groups:
+  - name: logs-to-metrics
+    type: vlogs
+    interval: 1m
+    headers:
+      - "AccountID: 0"
+      - "ProjectID: 0"
+    rules:
+      - record: service_name:logs_count:1m
+        expr: '* | stats by (service_name) count()'

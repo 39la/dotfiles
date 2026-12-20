@@ -1,0 +1,19 @@
+services:
+  probe:
+    image: ghcr.io/jsdelivr/globalping-probe:latest
+    restart: unless-stopped
+    env_file:
+      - ${SECRET_ENV_FILE}
+    cap_add:
+      - NET_RAW
+    logging:
+      driver: json-file
+      options:
+        max-size: 50m
+networks:
+  default:
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+    ipam:
+      config:
+        - subnet: 172.25.0.0/24

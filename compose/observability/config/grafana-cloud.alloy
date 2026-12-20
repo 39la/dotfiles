@@ -1,0 +1,146 @@
+declare "pipeline" {
+	argument "enabled" { }
+
+	argument "otlp_endpoint" { }
+
+	argument "otlp_username" { }
+
+	argument "api_key" { }
+
+	argument "profiles_url" { }
+
+	argument "profiles_username" { }
+
+	argument "profiles_service_regex" { }
+
+	otelcol.processor.filter "grafana_cloud" {
+		error_mode = "silent"
+
+		// 明示的な有効化に加え、OTLP の region endpoint と Basic Auth が
+		// すべて揃うまで drop する。secret は条件文字列へ展開せず真偽値だけを渡す。
+		metric_conditions {
+			context    = "resource"
+			conditions = [string.format("%t", argument.enabled.value != "true" || argument.otlp_endpoint.value == "" || argument.otlp_endpoint.value == "http://127.0.0.1:9" || argument.otlp_username.value == "disabled" || argument.otlp_username.value == "" || argument.api_key.value == "disabled" || argument.api_key.value == "")]
+		}
+
+		log_conditions {
+			context    = "resource"
+			conditions = [string.format("%t", argument.enabled.value != "true" || argument.otlp_endpoint.value == "" || argument.otlp_endpoint.value == "http://127.0.0.1:9" || argument.otlp_username.value == "disabled" || argument.otlp_username.value == "" || argument.api_key.value == "disabled" || argument.api_key.value == "")]
+		}
+
+		trace_conditions {
+			context    = "resource"
+			conditions = [string.format("%t", argument.enabled.value != "true" || argument.otlp_endpoint.value == "" || argument.otlp_endpoint.value == "http://127.0.0.1:9" || argument.otlp_username.value == "disabled" || argument.otlp_username.value == "" || argument.api_key.value == "disabled" || argument.api_key.value == "")]
+		}
+
+		output {
+			metrics = [otelcol.processor.batch.grafana_cloud.input]
+			logs    = [otelcol.processor.batch.grafana_cloud.input]
+			traces  = [otelcol.processor.batch.grafana_cloud.input]
+		}
+	}
+
+	otelcol.processor.batch "grafana_cloud" {
+		timeout             = "5s"
+		send_batch_size     = 200
+		send_batch_max_size = 400
+
+		output {
+			metrics = [otelcol.exporter.otlphttp.grafana_cloud.input]
+			logs    = [otelcol.exporter.otlphttp.grafana_cloud.input]
+			traces  = [otelcol.exporter.otlphttp.grafana_cloud.input]
+		}
+	}
+
+	// Grafana Cloud の OTLP gateway は、region ごとの /otlp base URL に
+	// OTLP instance ID と access policy token の Basic Auth で接続する。
+	// NOTE: pinned な Alloy v1.17.1 は client_auth ブロック未対応で、指定しても
+	// 無視され "no credential source provided" になる。対応するまで deprecated な
+	// top-level username/password を使う。
+	otelcol.auth.basic "grafana_cloud" {
+		username = argument.otlp_username.value
+		password = argument.api_key.value
+	}
+
+	otelcol.exporter.otlphttp "grafana_cloud" {
+		client {
+			endpoint = argument.otlp_endpoint.value
+			auth     = otelcol.auth.basic.grafana_cloud.handler
+			timeout  = "10s"
+		}
+
+		// /v1/metrics、/v1/logs、/v1/traces は exporter が base URL に付加する。
+		// retry の総時間を制限し、Cloud 側の障害を別 branch へ波及させない。
+		retry_on_failure {
+			enabled              = true
+			initial_interval     = "1s"
+			max_interval         = "15s"
+			max_elapsed_time     = "1m"
+			multiplier           = 2
+			randomization_factor = 0.2
+		}
+
+		sending_queue {
+			enabled           = true
+			block_on_overflow = false
+			num_consumers     = 1
+			queue_size        = 128
+			sizer             = "requests"
+		}
+	}
+
+	// Profiles は OTLP gateway ではなく、別契約の Pyroscope write API を使う。
+	// URL、profile username、write token が揃うまで cloud branch だけを drop する。
+	pyroscope.relabel "grafana_cloud_profiles" {
+		forward_to = [pyroscope.write.grafana_cloud.receiver]
+
+		rule {
+			source_labels = ["service_name"]
+			regex         = argument.profiles_service_regex.value
+			action        = "keep"
+		}
+
+		rule {
+			target_label = "__grafana_cloud_profiles_configured"
+			replacement  = string.format("%t", argument.enabled.value == "true" && argument.profiles_url.value != "" && argument.profiles_url.value != "http://127.0.0.1:9" && argument.profiles_username.value != "" && argument.api_key.value != "disabled" && argument.api_key.value != "")
+		}
+
+		rule {
+			source_labels = ["__grafana_cloud_profiles_configured"]
+			regex         = "true"
+			action        = "keep"
+		}
+	}
+
+	pyroscope.write "grafana_cloud" {
+		endpoint {
+			name           = "grafana_cloud_profiles"
+			url            = coalesce(argument.profiles_url.value, "http://127.0.0.1:9")
+			remote_timeout = "10s"
+
+			basic_auth {
+				username = argument.profiles_username.value
+				password = argument.api_key.value
+			}
+			max_backoff_retries = 3
+			min_backoff_period  = "1s"
+			max_backoff_period  = "10s"
+		}
+	}
+
+	export "metrics" {
+		value = otelcol.processor.filter.grafana_cloud.input
+	}
+
+	export "logs" {
+		value = otelcol.processor.filter.grafana_cloud.input
+	}
+
+	export "traces" {
+		value = otelcol.processor.filter.grafana_cloud.input
+	}
+
+	export "profiles" {
+		value = pyroscope.relabel.grafana_cloud_profiles.receiver
+	}
+}

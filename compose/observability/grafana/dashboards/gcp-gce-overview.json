@@ -1,0 +1,245 @@
+{
+  "uid": "gcp-gce-overview",
+  "title": "GCP - GCE Overview",
+  "description": "Google Cloud Monitoring datasource (SA grafana-monitoring, Monitoring Viewer) で saqula-479720 の GCE を表示する。プロジェクトはクエリ側で observability-509319 へも切替可能。",
+  "tags": [
+    "gcp",
+    "cloud"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5m",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "About",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 5
+      },
+      "targets": [],
+      "options": {
+        "mode": "markdown",
+        "content": "## GCP - GCE Overview\n\nGoogle Cloud Monitoring datasource `gcp-monitoring` 経由。Service Account `grafana-monitoring@saqula-479720`（roles/monitoring.viewer: saqula-479720 / observability-509319）。\n\n2026-11-24: network sent / disk read・write / uptime パネルを追加し、全 target を Grafana /api/ds/query で実データ確認済み。対象インスタンスは saqula-479720 の GCE（always-free、us-west1-a）のみ。observability-509319 には GCE が無いため切替対象は実質このプロジェクト。"
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "GCE CPU utilization",
+      "datasource": {
+        "type": "googlecloudmonitoring",
+        "uid": "gcp-monitoring"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "stackdriver",
+            "uid": "gcp-monitoring"
+          },
+          "queryType": "metrics",
+          "metricQuery": {
+            "metricType": "compute.googleapis.com/instance/cpu/utilization",
+            "crossSeriesReducer": "REDUCE_NONE",
+            "perSeriesAligner": "ALIGN_MEAN",
+            "alignmentPeriod": "60s",
+            "groupBys": [],
+            "aliasBy": "",
+            "metricKind": "GAUGE",
+            "valueType": "DOUBLE",
+            "projectName": "saqula-479720"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "GCE network bytes (received / sent)",
+      "datasource": {
+        "type": "googlecloudmonitoring",
+        "uid": "gcp-monitoring"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "stackdriver",
+            "uid": "gcp-monitoring"
+          },
+          "queryType": "metrics",
+          "metricQuery": {
+            "metricType": "compute.googleapis.com/instance/network/received_bytes_count",
+            "crossSeriesReducer": "REDUCE_NONE",
+            "perSeriesAligner": "ALIGN_RATE",
+            "alignmentPeriod": "60s",
+            "groupBys": [],
+            "aliasBy": "",
+            "metricKind": "CUMULATIVE",
+            "valueType": "INT64",
+            "projectName": "saqula-479720"
+          }
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "stackdriver",
+            "uid": "gcp-monitoring"
+          },
+          "queryType": "metrics",
+          "metricQuery": {
+            "metricType": "compute.googleapis.com/instance/network/sent_bytes_count",
+            "crossSeriesReducer": "REDUCE_NONE",
+            "perSeriesAligner": "ALIGN_RATE",
+            "alignmentPeriod": "60s",
+            "groupBys": [],
+            "aliasBy": "",
+            "metricKind": "CUMULATIVE",
+            "valueType": "INT64",
+            "projectName": "saqula-479720"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "GCE disk bytes (read / write)",
+      "datasource": {
+        "type": "googlecloudmonitoring",
+        "uid": "gcp-monitoring"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "stackdriver",
+            "uid": "gcp-monitoring"
+          },
+          "queryType": "metrics",
+          "metricQuery": {
+            "metricType": "compute.googleapis.com/instance/disk/read_bytes_count",
+            "crossSeriesReducer": "REDUCE_NONE",
+            "perSeriesAligner": "ALIGN_RATE",
+            "alignmentPeriod": "60s",
+            "groupBys": [],
+            "aliasBy": "",
+            "metricKind": "CUMULATIVE",
+            "valueType": "INT64",
+            "projectName": "saqula-479720"
+          }
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "stackdriver",
+            "uid": "gcp-monitoring"
+          },
+          "queryType": "metrics",
+          "metricQuery": {
+            "metricType": "compute.googleapis.com/instance/disk/write_bytes_count",
+            "crossSeriesReducer": "REDUCE_NONE",
+            "perSeriesAligner": "ALIGN_RATE",
+            "alignmentPeriod": "60s",
+            "groupBys": [],
+            "aliasBy": "",
+            "metricKind": "CUMULATIVE",
+            "valueType": "INT64",
+            "projectName": "saqula-479720"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "GCE instance uptime",
+      "datasource": {
+        "type": "googlecloudmonitoring",
+        "uid": "gcp-monitoring"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "stackdriver",
+            "uid": "gcp-monitoring"
+          },
+          "queryType": "metrics",
+          "metricQuery": {
+            "metricType": "compute.googleapis.com/instance/uptime",
+            "crossSeriesReducer": "REDUCE_NONE",
+            "perSeriesAligner": "ALIGN_MEAN",
+            "alignmentPeriod": "60s",
+            "groupBys": [],
+            "aliasBy": "",
+            "metricKind": "GAUGE",
+            "valueType": "DOUBLE",
+            "projectName": "saqula-479720"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {}
+    }
+  ]
+}

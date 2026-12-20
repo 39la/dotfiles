@@ -1,0 +1,31 @@
+// Rose Pine Moon colors for sessions that do not delegate Niri styling to DMS.
+layout {
+    border {
+        width 2
+        active-color "#c4a7e7"
+        inactive-color "#6e6a86"
+        urgent-color "#eb6f92"
+    }
+
+    focus-ring {
+        width 2
+        active-color "#c4a7e7"
+        inactive-color "#6e6a86"
+        urgent-color "#eb6f92"
+    }
+
+    shadow {
+        color "#00000070"
+    }
+
+    insert-hint {
+        color "#c4a7e780"
+    }
+}
+
+recent-windows {
+    highlight {
+        active-color "#393552"
+        urgent-color "#eb6f92"
+    }
+}

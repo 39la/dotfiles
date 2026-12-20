@@ -1,0 +1,13 @@
+# blackbox_exporter modules for Alloy prometheus.exporter.blackbox
+# (observability expansion #7, 2026-11-24). Probe timeouts are capped
+# at 10s by the Alloy component regardless of these values.
+modules:
+  http_2xx:
+    prober: http
+    timeout: 10s
+    http:
+      preferred_ip_protocol: ip4
+      follow_redirects: true
+  tcp_connect:
+    prober: tcp
+    timeout: 10s

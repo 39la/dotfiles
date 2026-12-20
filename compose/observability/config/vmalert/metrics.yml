@@ -1,0 +1,43 @@
+# vmalert rules against VictoriaMetrics (via vmauth).
+# Notifications are blackholed for now: Grafana remains the alerting
+# source of truth, these rules only exercise evaluation and state
+# persistence (ALERTS series in VictoriaMetrics).
+groups:
+  - name: victoriastack-metrics
+    interval: 1m
+    rules:
+      - alert: ScrapeTargetDown
+        expr: up == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "scrape target {{ $labels.job }} ({{ $labels.instance }}) is down"
+      - alert: MonitorCertExpiringSoon
+        expr: monitor_cert_days_remaining < 21
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "certificate for {{ $labels.monitor_name }} expires in {{ $value }} days"
+      - alert: MonitorDown
+        expr: monitor_status == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "uptime-kuma monitor {{ $labels.monitor_name }} is down"
+      - alert: SystemdFailedUnits
+        expr: systemd_failed_unit_count > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "host has {{ $value }} failed systemd units"
+      - alert: BlackboxProbeFailing
+        expr: probe_success == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "blackbox probe {{ $labels.job }} ({{ $labels.probe_target }}) is failing"

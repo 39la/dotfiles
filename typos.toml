@@ -1,0 +1,23 @@
+[files]
+extend-exclude = [
+  "*.age",
+  "*.asc",
+  # kickstart.nvim は [B]uffer のような意図的な断片表記を含む。
+  "modules/home/apps/neovim/kickstart/**",
+]
+
+[default.extend-words]
+oci = "oci"
+nixpkgs = "nixpkgs"
+ragenix = "ragenix"
+agenix = "agenix"
+hujson = "hujson"
+opentofu = "opentofu"
+tofu = "tofu"
+tailnet = "tailnet"
+funami = "funami"
+wilh = "wilh"
+als = "als"
+ba = "ba"
+noice = "noice"
+ane = "ane"

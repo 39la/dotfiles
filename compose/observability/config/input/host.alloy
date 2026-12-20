@@ -1,0 +1,57 @@
+declare "pipeline" {
+	argument "enabled" { }
+
+	// disabled のときは journald source 自体を生成しない。read-only mount だけは
+	// 常に存在してもよく、入力を有効化した時だけ Alloy が journal を読む。
+	import.string "selected" {
+		content = {
+			"false" = `
+declare "sink" {
+		argument "enabled" {}
+}
+`,
+			"true" = `
+declare "sink" {
+		argument "enabled" {}
+
+		loki.source.journal "host" {
+			path           = "/var/log/journal"
+			max_age        = "24h"
+			format_as_json = true
+			labels = {
+				source_platform = "host",
+				source_type     = "journald",
+				cloud_region    = coalesce(sys.env("OBSERVABILITY_CLOUD_REGION"), "unknown"),
+			}
+			forward_to = [loki.process.host.receiver]
+		}
+
+		loki.process "host" {
+			forward_to = [loki.write.host.receiver]
+
+			stage.limit {
+				rate  = 25
+				burst = 100
+				drop  = true
+			}
+
+			stage.truncate {
+				rule {
+					limit = "64KiB"
+				}
+			}
+		}
+
+		loki.write "host" {
+			endpoint {
+				url = "http://victorialogs:9428/insert/loki/api/v1/push?_stream_fields=source_platform,source_type,cloud_region"
+			}
+		}
+}
+`}[string.format("%t", argument.enabled.value == "true")]
+	}
+
+	selected.sink "host" {
+		enabled = argument.enabled.value
+	}
+}

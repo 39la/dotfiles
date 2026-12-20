@@ -1,0 +1,164 @@
+{
+  "name": "observability",
+  "runtimeEnvironment": {
+    "OBSERVABILITY_HOST_NAME": {
+      "value": "oci-nixcloud"
+    },
+    "OBSERVABILITY_HEALTHCHECK_BIN": {
+      "path": "/etc/compose/tools/busybox"
+    },
+    "GRAFANA_ALERT_RULES": {
+      "path": "grafana/alert-rules.json"
+    },
+    "OBSERVABILITY_CONFIG_ENV_FILE": {
+      "path": "config.env"
+    }
+  },
+  "prepareScript": "prepare.sh",
+  "statePaths": [
+    "/data/apps/observability/alloy",
+    "/data/apps/observability/pyroscope",
+    "/data/apps/observability/victorialogs",
+    "/data/apps/observability/victoriametrics",
+    "/data/apps/observability/victoriatraces"
+  ],
+  "protectedStatePaths": [
+    "/data/apps/observability/grafana"
+  ],
+  "networks": [
+    "observability"
+  ],
+  "volumes": [],
+  "tmpfiles": [
+    "d /data/apps/observability 0755 root root -",
+    "d /data/backups/observability 0700 root root -",
+    "d /data/backups/observability/grafana 0700 root root -",
+    "d /data/apps/observability/victoriametrics 0755 root root -",
+    "d /data/apps/observability/victoriametrics/data 0755 10002 10002 -",
+    "d /data/apps/observability/grafana 0755 root root -",
+    "d /data/apps/observability/grafana/data 0755 472 472 -",
+    "d /data/apps/observability/alloy 0755 root root -",
+    "d /data/apps/observability/alloy/data 0755 473 473 -",
+    "d /data/apps/observability/alloy/symb-cache 0755 root root -",
+    "d /data/apps/observability/victorialogs 0755 root root -",
+    "d /data/apps/observability/victorialogs/data 0755 10003 10003 -",
+    "d /data/apps/observability/victoriatraces 0755 root root -",
+    "d /data/apps/observability/victoriatraces/data 0755 10004 10004 -",
+    "d /data/apps/observability/pyroscope 0755 root root -",
+    "d /data/apps/observability/pyroscope/data 0755 10001 10001 -",
+    "d /data/apps/observability/pyroscope/data-compactor 0755 10001 10001 -",
+    "d /data/apps/observability/oci-audit-poller 0755 root root -",
+    "d /data/apps/observability/oci-audit-poller/data 0755 10005 10005 -",
+    "d /data/apps/observability/oci-audit-poller/vendor 0755 10005 10005 -",
+    "d /data/apps/observability/cf-workers-poller 0755 root root -",
+    "d /data/apps/observability/cf-workers-poller/data 0755 10007 10007 -",
+    "d /var/lib/node-exporter/textfile 0755 root root -"
+  ],
+  "tailnet": [
+    {
+      "serviceName": "grafana",
+      "httpsPort": 443,
+      "target": "http://127.0.0.1:3002"
+    },
+    {
+      "serviceName": "victoriametrics",
+      "httpsPort": 443,
+      "target": "http://127.0.0.1:8428"
+    },
+    {
+      "serviceName": "victorialogs",
+      "httpsPort": 443,
+      "target": "http://127.0.0.1:9428"
+    },
+    {
+      "serviceName": "victoriatraces",
+      "httpsPort": 443,
+      "target": "http://127.0.0.1:10428"
+    },
+    {
+      "serviceName": "pyroscope",
+      "httpsPort": 443,
+      "target": "http://127.0.0.1:4040"
+    },
+    {
+      "serviceName": "alloy",
+      "httpsPort": 443,
+      "target": "http://127.0.0.1:12345"
+    },
+    {
+      "serviceName": "victoriastack",
+      "httpsPort": 443,
+      "target": "http://127.0.0.1:8427"
+    }
+  ],
+  "secrets": [
+    {
+      "name": "grafana-cloud-api-key",
+      "env": "GRAFANA_CLOUD_API_KEY",
+      "envFile": "OBSERVABILITY_SECRET_ENV_FILE"
+    },
+    {
+      "name": "new-relic-license-key",
+      "env": "NEW_RELIC_LICENSE_KEY",
+      "envFile": "OBSERVABILITY_SECRET_ENV_FILE"
+    },
+    {
+      "name": "datadog-api-key",
+      "env": "DATADOG_API_KEY",
+      "envFile": "OBSERVABILITY_SECRET_ENV_FILE"
+    },
+    {
+      "name": "gcp-credentials",
+      "pathEnv": "GCP_OBSERVABILITY_CREDENTIALS_FILE",
+      "source": "vault",
+      "vaultSecretId": "ocid1.vaultsecret.oc1.ap-osaka-1.amaaaaaaphouzxyaam7hj62gzkx35twtepupos6okdfj2iiq43wgvnrg4xaa"
+    },
+    {
+      "name": "aws-access-key-id",
+      "env": "AWS_ACCESS_KEY_ID",
+      "envFile": "OBSERVABILITY_SECRET_ENV_FILE",
+      "source": "vault",
+      "vaultSecretId": "ocid1.vaultsecret.oc1.ap-osaka-1.amaaaaaaphouzxyaz5imbpohpk3kq6xkclummug7cf4olp7gi27yety3lrca"
+    },
+    {
+      "name": "aws-secret-access-key",
+      "env": "AWS_SECRET_ACCESS_KEY",
+      "envFile": "OBSERVABILITY_SECRET_ENV_FILE",
+      "source": "vault",
+      "vaultSecretId": "ocid1.vaultsecret.oc1.ap-osaka-1.amaaaaaaphouzxyaxgck2v5eev4awli2edcgrqttoxdgdrd257k43i763zia"
+    },
+    {
+      "name": "cloudflare-api-token",
+      "env": "CF_API_TOKEN",
+      "envFile": "OBSERVABILITY_SECRET_ENV_FILE"
+    },
+    {
+      "name": "cloudflare-workers-observability-token",
+      "env": "CF_WORKERS_API_TOKEN",
+      "envFile": "CF_WORKERS_SECRET_ENV_FILE"
+    },
+    {
+      "name": "tailscale-oauth-client-id",
+      "env": "TAILSCALE_OAUTH_CLIENT_ID",
+      "envFile": "OBSERVABILITY_SECRET_ENV_FILE"
+    },
+    {
+      "name": "tailscale-oauth-client-secret",
+      "env": "TAILSCALE_OAUTH_CLIENT_SECRET",
+      "envFile": "OBSERVABILITY_SECRET_ENV_FILE"
+    },
+    {
+      "name": "gcp-monitoring-sa-key",
+      "pathEnv": "GCP_MONITORING_SA_KEY_FILE"
+    }
+  ],
+  "backup": {
+    "status": "local-snapshot",
+    "class": "database",
+    "consistency": "sqlite-online-backup",
+    "restore": "unverified",
+    "paths": [
+      "/data/backups/observability/grafana"
+    ]
+  }
+}

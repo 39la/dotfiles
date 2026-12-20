@@ -1,0 +1,162 @@
+declare "pipeline" {
+	argument "metrics_outputs" { }
+
+	argument "logs_outputs" { }
+
+	argument "traces_outputs" { }
+
+	// 全 destination に共通の resource 属性を付ける。値は secret ではない host/env 設定から読む。
+	otelcol.processor.transform "common" {
+		error_mode = "ignore"
+
+		trace_statements {
+			context    = "resource"
+			statements = [
+				`set(resource.attributes["host.name"], "` + coalesce(sys.env("HOST_NAME"), "unknown") + `")`,
+				`set(resource.attributes["service.namespace"], "` + coalesce(sys.env("OBSERVABILITY_SERVICE_NAMESPACE"), "dotfiles") + `")`,
+				`set(resource.attributes["deployment.environment.name"], "` + coalesce(sys.env("OBSERVABILITY_ENVIRONMENT"), "lab") + `")`,
+				`set(resource.attributes["cloud.provider"], "` + coalesce(sys.env("OBSERVABILITY_CLOUD_PROVIDER"), "oci") + `")`,
+				`set(resource.attributes["cloud.region"], "` + coalesce(sys.env("OBSERVABILITY_CLOUD_REGION"), "unknown") + `")`,
+			]
+		}
+
+		metric_statements {
+			context    = "resource"
+			statements = [
+				`set(resource.attributes["host.name"], "` + coalesce(sys.env("HOST_NAME"), "unknown") + `")`,
+				`set(resource.attributes["service.namespace"], "` + coalesce(sys.env("OBSERVABILITY_SERVICE_NAMESPACE"), "dotfiles") + `")`,
+				`set(resource.attributes["deployment.environment.name"], "` + coalesce(sys.env("OBSERVABILITY_ENVIRONMENT"), "lab") + `")`,
+				`set(resource.attributes["cloud.provider"], "` + coalesce(sys.env("OBSERVABILITY_CLOUD_PROVIDER"), "oci") + `")`,
+				`set(resource.attributes["cloud.region"], "` + coalesce(sys.env("OBSERVABILITY_CLOUD_REGION"), "unknown") + `")`,
+			]
+		}
+
+		log_statements {
+			context    = "resource"
+			statements = [
+				`set(resource.attributes["host.name"], "` + coalesce(sys.env("HOST_NAME"), "unknown") + `")`,
+				`set(resource.attributes["service.namespace"], "` + coalesce(sys.env("OBSERVABILITY_SERVICE_NAMESPACE"), "dotfiles") + `")`,
+				`set(resource.attributes["deployment.environment.name"], "` + coalesce(sys.env("OBSERVABILITY_ENVIRONMENT"), "lab") + `")`,
+				`set(resource.attributes["cloud.provider"], "` + coalesce(sys.env("OBSERVABILITY_CLOUD_PROVIDER"), "oci") + `")`,
+				`set(resource.attributes["cloud.region"], "` + coalesce(sys.env("OBSERVABILITY_CLOUD_REGION"), "unknown") + `")`,
+			]
+		}
+
+		output {
+			metrics = argument.metrics_outputs.value
+			logs    = [otelcol.processor.filter.trial_logs.input]
+			traces  = [otelcol.processor.tail_sampling.trial_traces.input]
+		}
+	}
+
+	// Track C (2026-11-24 管理人決定): Docker log の外部送信は全サービスへ拡大する。
+	// 本文の秘匿境界は後段の trial_logs_redacted (metadata-only) が担い、無変更で維持する。
+	// local VictoriaLogs は local module の loki.process から全量を受け取るため、この制限の対象外。
+	otelcol.processor.filter "trial_logs" {
+		error_mode = "silent"
+
+		log_conditions {
+			context    = "log"
+			conditions = [
+				`log.attributes["service_name"] == "__track_c_no_drop__"`,
+			]
+		}
+
+		output {
+			logs = [otelcol.processor.transform.trial_logs_redacted.input]
+		}
+	}
+
+	// 外部ログは本文を一律に伏せ、Docker metadata と共通 resource 属性だけを残す。
+	// secret の表現を正規表現で網羅できないため、部分 redact ではなく metadata-only を安全側の境界とする。
+	otelcol.processor.transform "trial_logs_redacted" {
+		error_mode = "propagate"
+
+		// Loki 由来のログは service 名が log 属性にしか無く、resource の service.name が
+		// 空になるため、外部 Loki では unknown_service になってしまう。keep_keys の前に
+		// log 属性から resource へ写し、metrics と同じ service 名で届くようにする。
+		log_statements {
+			context    = "log"
+			statements = [
+				`set(resource.attributes["service.name"], attributes["service_name"])`,
+			]
+		}
+
+		log_statements {
+			context    = "resource"
+			statements = [
+				`keep_keys(attributes, ["host.name", "service.namespace", "deployment.environment.name", "cloud.provider", "cloud.region", "service.name"])`,
+			]
+		}
+
+		log_statements {
+			context    = "scope"
+			statements = [`keep_keys(attributes, [])`]
+		}
+
+		log_statements {
+			context    = "log"
+			statements = [
+				`keep_keys(attributes, ["host", "project", "service_name", "container"])`,
+				`set(body, "[redacted: external canary metadata only]")`,
+			]
+		}
+
+		output {
+			logs = argument.logs_outputs.value
+		}
+	}
+
+	// local VictoriaTraces は receiver から直接受け取り、外部 branch だけを bounded に sampling する。
+	// error と slow trace を優先し、それ以外は小さな比較用 sample に限定する。
+	otelcol.processor.tail_sampling "trial_traces" {
+		decision_wait               = "10s"
+		num_traces                  = 512
+		block_on_overflow           = false
+		expected_new_traces_per_sec = 10
+		maximum_trace_size_bytes    = 1048576
+
+		policy {
+			name = "errors"
+			type = "status_code"
+
+			status_code {
+				status_codes = ["ERROR"]
+			}
+		}
+
+		policy {
+			name = "slow"
+			type = "latency"
+
+			latency {
+				threshold_ms = 2000
+			}
+		}
+
+		policy {
+			name = "baseline"
+			type = "probabilistic"
+
+			probabilistic {
+				sampling_percentage = 5
+			}
+		}
+
+		output {
+			traces = argument.traces_outputs.value
+		}
+	}
+
+	export "metrics" {
+		value = otelcol.processor.transform.common.input
+	}
+
+	export "logs" {
+		value = otelcol.processor.transform.common.input
+	}
+
+	export "traces" {
+		value = otelcol.processor.transform.common.input
+	}
+}

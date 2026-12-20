@@ -1,0 +1,16 @@
+apiVersion: 1
+providers:
+  # 2026-11-24 第2次整理: 全ダッシュボードを単一フォルダ Platform に集約。
+  # Platform は grafana/alert-rules.json の5グループの格納フォルダと同一で、
+  # folderUid も既存フォルダ (uid: platform) に合わせている。
+  - name: platform
+    orgId: 1
+    folder: 'Platform'
+    folderUid: platform
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    allowUiUpdates: false
+    options:
+      path: /etc/grafana/provisioning/dashboards/content
+      foldersFromFilesStructure: false

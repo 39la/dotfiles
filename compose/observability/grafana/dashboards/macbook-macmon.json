@@ -1,0 +1,304 @@
+{
+  "description": "macbook host metrics via Alloy prometheus.exporter.unix (job integrations/macos) and Apple Silicon metrics via macmon (job macmon), stored in local VictoriaMetrics. Prepared 2026-11-24; provision into the local Grafana 01-Infrastructure folder after first data arrives, adjusting the VM datasource uid to the provisioned one.",
+  "panels": [
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt"
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "expr": "macmon_cpu_power_watts{host=\"macbook\"}",
+          "refId": "A"
+        }
+      ],
+      "title": "CPU power (W)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt"
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 0
+      },
+      "targets": [
+        {
+          "expr": "macmon_gpu_power_watts{host=\"macbook\"}",
+          "refId": "A"
+        }
+      ],
+      "title": "GPU power (W)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius"
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "expr": "macmon_cpu_temp_celsius{host=\"macbook\"}",
+          "refId": "A"
+        }
+      ],
+      "title": "CPU temp (°C)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "rotrpm"
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "targets": [
+        {
+          "expr": "macmon_fan_speed_rpm{host=\"macbook\"}",
+          "refId": "A"
+        }
+      ],
+      "title": "Fan (rpm)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt"
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 4
+      },
+      "targets": [
+        {
+          "expr": "macmon_cpu_power_watts{host=\"macbook\"}",
+          "legendFormat": "CPU",
+          "refId": "A"
+        },
+        {
+          "expr": "macmon_gpu_power_watts{host=\"macbook\"}",
+          "legendFormat": "GPU",
+          "refId": "B"
+        },
+        {
+          "expr": "macmon_ane_power_watts{host=\"macbook\"}",
+          "legendFormat": "ANE",
+          "refId": "C"
+        }
+      ],
+      "title": "SoC power breakdown (W)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "max": 1,
+          "min": 0,
+          "unit": "percentunit"
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 4
+      },
+      "targets": [
+        {
+          "expr": "macmon_ecpu_usage_ratio{host=\"macbook\"}",
+          "legendFormat": "E-core",
+          "refId": "A"
+        },
+        {
+          "expr": "macmon_pcpu_usage_ratio{host=\"macbook\"}",
+          "legendFormat": "P-core",
+          "refId": "B"
+        }
+      ],
+      "title": "E/P core usage ratio",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "max": 100,
+          "min": 0,
+          "unit": "percent"
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 12
+      },
+      "targets": [
+        {
+          "expr": "100 * (1 - avg(rate(node_cpu_seconds_total{host=\"macbook\",mode=\"idle\"}[5m])))",
+          "legendFormat": "cpu busy",
+          "refId": "A"
+        }
+      ],
+      "title": "Host CPU (node exporter, %)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 12
+      },
+      "targets": [
+        {
+          "expr": "macmon_memory_ram_used_bytes{host=\"macbook\"}",
+          "legendFormat": "RAM used",
+          "refId": "A"
+        },
+        {
+          "expr": "macmon_memory_ram_total_bytes{host=\"macbook\"}",
+          "legendFormat": "RAM total",
+          "refId": "B"
+        }
+      ],
+      "title": "Memory used (macmon, bytes)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "max": 100,
+          "min": 0,
+          "unit": "percent"
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 20
+      },
+      "targets": [
+        {
+          "expr": "100 * (1 - node_filesystem_avail_bytes{host=\"macbook\",fstype!=\"\"} / node_filesystem_size_bytes{host=\"macbook\"})",
+          "legendFormat": "{{mountpoint}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Filesystem usage (node exporter, %)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "max": 1,
+          "min": 0
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 20
+      },
+      "targets": [
+        {
+          "expr": "up{host=\"macbook\"}",
+          "legendFormat": "{{job}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Scrape health (up)",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": [
+    "macbook",
+    "macmon",
+    "alloy",
+    "apple-silicon"
+  ],
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "title": "MacBook (Alloy + macmon)",
+  "uid": "macbook-macmon",
+  "version": 1
+}

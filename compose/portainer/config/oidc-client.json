@@ -1,0 +1,4 @@
+{
+  "name": "Portainer",
+  "callbackURLs": ["https://portainer.example-tailnet.ts.net/"]
+}

@@ -1,0 +1,9 @@
+# Prepared scrape jobs (2026-11-23 dashboard redesign).
+# cloudflare-exporter / tailscale-exporter jobs were merged into scrape.yaml
+# on 2026-11-23 when both exporters were enabled.
+# Tailscale / Machine (24178) additionally needs each node's tailscaled
+# metrics endpoint scraped with a tailscale_machine label; oci-arm's
+# webclient (:5252) is enabled on the host, but the VictoriaMetrics
+# container cannot reach the tailnet IP (tailscaled only accepts
+# connections arriving via the tailnet interface), so that job is
+# still pending a host-side (textfile) wiring change.

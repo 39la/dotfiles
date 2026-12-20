@@ -1,0 +1,34 @@
+{
+  "backup": {
+    "class": "filesystem",
+    "consistency": "unverified",
+    "paths": [
+      "/data/apps/vaultwarden"
+    ],
+    "restore": "unverified",
+    "status": "unconfigured"
+  },
+  "name": "vaultwarden",
+  "networks": [],
+  "protectedStatePaths": [],
+  "secrets": [
+    {
+      "name": "admin-token",
+      "env": "ADMIN_TOKEN"
+    }
+  ],
+  "statePaths": [
+    "/data/apps/vaultwarden"
+  ],
+  "tailnet": [
+    {
+      "httpsPort": 443,
+      "target": "http://127.0.0.1:8222"
+    }
+  ],
+  "tmpfiles": [
+    "d /data/apps/vaultwarden 0755 root root -",
+    "d /data/apps/vaultwarden/data 0700 root root -"
+  ],
+  "volumes": []
+}

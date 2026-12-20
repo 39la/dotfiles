@@ -1,0 +1,123 @@
+{
+  "name": "Dotfiles Observability Signal Matrix",
+  "description": "Lab canary metrics, logs, traces, and service health. Log bodies remain local-only.",
+  "permissions": "PRIVATE",
+  "pages": [
+    {
+      "name": "Signal Matrix",
+      "description": "Lab canary health and signal freshness. Span panels remain empty when no trace traffic is generated.",
+      "widgets": [
+        {
+          "title": "Scrape health by service",
+          "layout": {"column": 1, "row": 1, "width": 6, "height": 3},
+          "linkedEntityGuids": null,
+          "visualization": {"id": "viz.table"},
+          "rawConfiguration": {
+            "facet": {"showOtherSeries": false},
+            "nrqlQueries": [{"accountId": ${account_id}, "query": "FROM Metric SELECT latest(up) WHERE deployment.environment.name = 'lab' FACET service_name"}],
+            "platformOptions": {"ignoreTimeRange": false}
+          }
+        },
+        {
+          "title": "Metric points by service",
+          "layout": {"column": 7, "row": 1, "width": 6, "height": 3},
+          "linkedEntityGuids": null,
+          "visualization": {"id": "viz.line"},
+          "rawConfiguration": {
+            "facet": {"showOtherSeries": false},
+            "nrqlQueries": [{"accountId": ${account_id}, "query": "FROM Metric SELECT count(*) WHERE deployment.environment.name = 'lab' FACET service_name TIMESERIES"}],
+            "platformOptions": {"ignoreTimeRange": false}
+          }
+        },
+        {
+          "title": "Log records by service",
+          "layout": {"column": 13, "row": 1, "width": 6, "height": 3},
+          "linkedEntityGuids": null,
+          "visualization": {"id": "viz.line"},
+          "rawConfiguration": {
+            "facet": {"showOtherSeries": false},
+            "nrqlQueries": [{"accountId": ${account_id}, "query": "FROM Log SELECT count(*) WHERE deployment.environment.name = 'lab' FACET service_name TIMESERIES"}],
+            "platformOptions": {"ignoreTimeRange": false}
+          }
+        },
+        {
+          "title": "Spans by service",
+          "layout": {"column": 19, "row": 1, "width": 6, "height": 3},
+          "linkedEntityGuids": null,
+          "visualization": {"id": "viz.line"},
+          "rawConfiguration": {
+            "facet": {"showOtherSeries": false},
+            "nrqlQueries": [{"accountId": ${account_id}, "query": "FROM Span SELECT count(*) WHERE deployment.environment.name = 'lab' FACET service.name TIMESERIES"}],
+            "platformOptions": {"ignoreTimeRange": false}
+          }
+        },
+        {
+          "title": "Alloy configuration status",
+          "layout": {"column": 1, "row": 4, "width": 8, "height": 3},
+          "linkedEntityGuids": null,
+          "visualization": {"id": "viz.table"},
+          "rawConfiguration": {
+            "facet": {"showOtherSeries": false},
+            "nrqlQueries": [{"accountId": ${account_id}, "query": "FROM Metric SELECT latest(alloy_config_last_load_successful), latest(alloy_config_load_failures_total), latest(alloy_component_controller_running_components) WHERE deployment.environment.name = 'lab' AND service_name = 'alloy'"}],
+            "platformOptions": {"ignoreTimeRange": false}
+          }
+        },
+        {
+          "title": "Node available memory %",
+          "layout": {"column": 9, "row": 4, "width": 8, "height": 3},
+          "linkedEntityGuids": null,
+          "visualization": {"id": "viz.billboard"},
+          "rawConfiguration": {
+            "facet": {"showOtherSeries": false},
+            "nrqlQueries": [{"accountId": ${account_id}, "query": "FROM Metric SELECT latest(node_memory_MemAvailable_bytes) / latest(node_memory_MemTotal_bytes) * 100 AS 'Available memory %' WHERE deployment.environment.name = 'lab' AND service_name = 'node'"}],
+            "platformOptions": {"ignoreTimeRange": false}
+          }
+        },
+        {
+          "title": "Minecraft JVM heap used %",
+          "layout": {"column": 17, "row": 4, "width": 8, "height": 3},
+          "linkedEntityGuids": null,
+          "visualization": {"id": "viz.billboard"},
+          "rawConfiguration": {
+            "facet": {"showOtherSeries": false},
+            "nrqlQueries": [{"accountId": ${account_id}, "query": "FROM Metric SELECT latest(jvm_memory_bytes_used) / latest(jvm_memory_bytes_max) * 100 AS 'Heap used %' WHERE deployment.environment.name = 'lab' AND service_name = 'minecraft' AND area = 'heap'"}],
+            "platformOptions": {"ignoreTimeRange": false}
+          }
+        },
+        {
+          "title": "Metric freshness by service",
+          "layout": {"column": 1, "row": 7, "width": 8, "height": 3},
+          "linkedEntityGuids": null,
+          "visualization": {"id": "viz.table"},
+          "rawConfiguration": {
+            "facet": {"showOtherSeries": false},
+            "nrqlQueries": [{"accountId": ${account_id}, "query": "FROM Metric SELECT latest(timestamp) WHERE deployment.environment.name = 'lab' FACET service_name"}],
+            "platformOptions": {"ignoreTimeRange": false}
+          }
+        },
+        {
+          "title": "Log freshness by service",
+          "layout": {"column": 9, "row": 7, "width": 8, "height": 3},
+          "linkedEntityGuids": null,
+          "visualization": {"id": "viz.table"},
+          "rawConfiguration": {
+            "facet": {"showOtherSeries": false},
+            "nrqlQueries": [{"accountId": ${account_id}, "query": "FROM Log SELECT latest(timestamp) WHERE deployment.environment.name = 'lab' FACET service_name"}],
+            "platformOptions": {"ignoreTimeRange": false}
+          }
+        },
+        {
+          "title": "Span freshness by service",
+          "layout": {"column": 17, "row": 7, "width": 8, "height": 3},
+          "linkedEntityGuids": null,
+          "visualization": {"id": "viz.table"},
+          "rawConfiguration": {
+            "facet": {"showOtherSeries": false},
+            "nrqlQueries": [{"accountId": ${account_id}, "query": "FROM Span SELECT latest(timestamp) WHERE deployment.environment.name = 'lab' FACET service.name"}],
+            "platformOptions": {"ignoreTimeRange": false}
+          }
+        }
+      ]
+    }
+  ]
+}

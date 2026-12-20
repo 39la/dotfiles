@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars and fill locally. Never commit real values.
+billing_account_id           = "<billing-account-id>"
+bootstrap_admin_member       = "user:<admin-email>"
+remove_legacy_editor_bindings = false
+
+monthly_budget_amount = {
+  units = 1
+  nanos = 0
+}

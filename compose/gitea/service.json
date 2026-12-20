@@ -1,0 +1,28 @@
+{
+  "name": "gitea",
+  "statePaths": [
+    "/data/apps/gitea"
+  ],
+  "protectedStatePaths": [],
+  "networks": [],
+  "volumes": [],
+  "tmpfiles": [
+    "d /data/apps/gitea 0755 root root -",
+    "d /data/apps/gitea/data 0755 root root -"
+  ],
+  "tailnet": [
+    {
+      "httpsPort": 443,
+      "target": "http://127.0.0.1:3003"
+    }
+  ],
+  "backup": {
+    "status": "unconfigured",
+    "class": "filesystem",
+    "consistency": "unverified",
+    "restore": "unverified",
+    "paths": [
+      "/data/apps/gitea"
+    ]
+  }
+}

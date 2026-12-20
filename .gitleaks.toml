@@ -1,0 +1,11 @@
+# 既定ルール一式を継承する。
+[extend]
+useDefault = true
+
+# 追跡対象外のローカルファイルと、age 暗号化済みファイルは検出対象にしない。
+# - .env: .gitignore 済みのローカル専用ファイル (commit されない)
+# - .references/: グローバル gitignore 済みの参考 clone (自 repo の文章・秘密ではない)
+# - *.age: ragenix で暗号化済みの blob (平文秘密ではない)
+[[allowlists]]
+description = "never-committed local files, reference clones, encrypted blobs"
+paths = ['\.env$', '\.references/', '\.age$']

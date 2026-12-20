@@ -1,0 +1,8 @@
+name = "CCONT Fix"
+filename = "ccontfix-1.0.0.jar"
+side = "both"
+
+[download]
+url = "https://objectstorage.ap-osaka-1.oraclecloud.com/n/axkzmjeteyt9/b/oci-nixcloud-minecraft-pack-2026/o/mods/ccontfix-1.0.0.jar"
+hash-format = "sha256"
+hash = "3c8d7376e8d12e980c1f7e0e56e61ede53ebdbce77c70d52bdc5be5d96cc8e2b"

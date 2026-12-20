@@ -1,0 +1,79 @@
+declare "pipeline" {
+	argument "enabled" { }
+	argument "brokers" { }
+	argument "topic" { }
+	argument "username" { }
+	argument "password" { }
+
+	import.string "selected" {
+		content = {
+			"false" = `
+declare "sink" {
+		argument "enabled" {}
+		argument "brokers" {}
+		argument "topic" {}
+		argument "username" {}
+		argument "password" {}
+}
+`,
+			"true" = `
+declare "sink" {
+		argument "enabled" {}
+		argument "brokers" {}
+		argument "topic" {}
+		argument "username" {}
+		argument "password" {}
+
+		loki.source.kafka "oci_streaming" {
+			brokers = [argument.brokers.value]
+			topics  = [argument.topic.value]
+			labels = {
+					source_platform = "oci"
+					source_type     = "logging_streaming"
+					cloud_region    = coalesce(sys.env("OCI_LOG_REGION"), "ap-osaka-1")
+				}
+			use_incoming_timestamp = true
+			authentication {
+				type = "sasl"
+				sasl_config {
+					mechanism = "PLAIN"
+					user      = argument.username.value
+					password  = argument.password.value
+					use_tls   = true
+				}
+			}
+			forward_to = [loki.process.oci_streaming.receiver]
+		}
+
+		loki.process "oci_streaming" {
+			forward_to = [loki.write.oci_streaming.receiver]
+
+			stage.limit {
+				rate  = 25
+				burst = 100
+				drop  = true
+			}
+
+			stage.truncate {
+				limit       = "64KiB"
+				source_type = "line"
+			}
+		}
+
+		loki.write "oci_streaming" {
+			endpoint {
+				url = "http://victorialogs:9428/insert/loki/api/v1/push?_stream_fields=source_platform,source_type,cloud_region"
+			}
+		}
+}
+`}[string.format("%t", argument.enabled.value == "true")]
+	}
+
+	selected.sink "oci_streaming" {
+		enabled  = argument.enabled.value
+		brokers  = argument.brokers.value
+		topic    = argument.topic.value
+		username = argument.username.value
+		password = argument.password.value
+	}
+}

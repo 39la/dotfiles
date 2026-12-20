@@ -1,0 +1,19 @@
+{
+  "backup": {
+    "class": "stateless",
+    "paths": [],
+    "status": "unconfigured"
+  },
+  "name": "homepage",
+  "networks": [],
+  "protectedStatePaths": [],
+  "statePaths": [],
+  "tailnet": [
+    {
+      "httpsPort": 443,
+      "target": "http://127.0.0.1:3005"
+    }
+  ],
+  "tmpfiles": [],
+  "volumes": []
+}

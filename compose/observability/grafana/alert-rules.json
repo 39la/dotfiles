@@ -1,0 +1,3946 @@
+{
+  "apiVersion": 1,
+  "groups": [
+    {
+      "folder": "Platform",
+      "interval": "1m",
+      "name": "platform-health",
+      "orgId": 1,
+      "rules": [
+        {
+          "annotations": {
+            "summary": "VictoriaMetrics の scrape target が 2 分以上 down です。"
+          },
+          "condition": "B",
+          "dashboardUid": "platform-overview",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "up == bool 0",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ]
+                    },
+                    "reducer": {
+                      "params": [],
+                      "type": "last"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "2m",
+          "labels": {
+            "component": "observability",
+            "severity": "critical"
+          },
+          "noDataState": "NoData",
+          "panelId": 1,
+          "title": "Metrics scrape target is down",
+          "uid": "platform_target_down"
+        },
+        {
+          "annotations": {
+            "summary": "host filesystem の使用率が 80% を 10 分以上超過しています。"
+          },
+          "condition": "B",
+          "dashboardUid": "platform-overview",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "100 * (1 - node_filesystem_avail_bytes{mountpoint=~\"/|/data\",fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{mountpoint=~\"/|/data\",fstype!~\"tmpfs|overlay\"})",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        80
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ]
+                    },
+                    "reducer": {
+                      "params": [],
+                      "type": "last"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "10m",
+          "labels": {
+            "component": "observability",
+            "severity": "warning"
+          },
+          "noDataState": "NoData",
+          "panelId": 2,
+          "title": "Filesystem usage is high",
+          "uid": "platform_filesystem_high"
+        }
+      ]
+    },
+    {
+      "folder": "Platform",
+      "interval": "1m",
+      "name": "external-exporter-health",
+      "orgId": 1,
+      "rules": [
+        {
+          "annotations": {
+            "summary": "GCP の外部Alloy exporterでqueue enqueue failureを検知しました。",
+            "description": "exporter={{ $labels.exporter }} / destination=gcp の enqueue_failed_*_total が5分rateで正です。外部destinationへの送信キュー投入失敗をlocal datasourceで観測しています。"
+          },
+          "condition": "B",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "sum by (component_path, component_id, exporter) (\n  rate(otelcol_exporter_enqueue_failed_log_records_total{component_id=\"otelcol.exporter.googlecloud.gcp\"}[5m])\n  or rate(otelcol_exporter_enqueue_failed_metric_points_total{component_id=\"otelcol.exporter.googlecloud.gcp\"}[5m])\n  or rate(otelcol_exporter_enqueue_failed_spans_total{component_id=\"otelcol.exporter.googlecloud.gcp\"}[5m])\n)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ]
+                    },
+                    "reducer": {
+                      "params": [],
+                      "type": "last"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "5m",
+          "labels": {
+            "component": "observability",
+            "domain": "external-exporter",
+            "destination": "gcp",
+            "failure_class": "enqueue_failure",
+            "severity": "warning"
+          },
+          "noDataState": "OK",
+          "title": "External GCP exporter enqueue failure",
+          "uid": "external_gcp_enqueue_failure"
+        },
+        {
+          "annotations": {
+            "summary": "GCP の外部Alloy exporterでsend failureを検知しました。",
+            "description": "exporter={{ $labels.exporter }} / destination=gcp の send_failed_*_total が5分rateで正です。外部destinationへの送信失敗をlocal datasourceで観測しています。"
+          },
+          "condition": "B",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "sum by (component_path, component_id, exporter) (\n  rate(otelcol_exporter_send_failed_log_records_total{component_id=\"otelcol.exporter.googlecloud.gcp\"}[5m])\n  or rate(otelcol_exporter_send_failed_metric_points_total{component_id=\"otelcol.exporter.googlecloud.gcp\"}[5m])\n  or rate(otelcol_exporter_send_failed_spans_total{component_id=\"otelcol.exporter.googlecloud.gcp\"}[5m])\n)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ]
+                    },
+                    "reducer": {
+                      "params": [],
+                      "type": "last"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "5m",
+          "labels": {
+            "component": "observability",
+            "domain": "external-exporter",
+            "destination": "gcp",
+            "failure_class": "send_failure",
+            "severity": "warning"
+          },
+          "noDataState": "OK",
+          "title": "External GCP exporter send failure",
+          "uid": "external_gcp_send_failure"
+        },
+        {
+          "annotations": {
+            "summary": "GCP の外部Alloy exporter queue が高使用率です。",
+            "description": "exporter={{ $labels.exporter }} / destination=gcp / signal={{ $labels.data_type }} の queue_size が queue_capacity の80%を10分以上占有しています。"
+          },
+          "condition": "B",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "max by (component_path, component_id, exporter, data_type) (\n  otelcol_exporter_queue_size{component_id=\"otelcol.exporter.googlecloud.gcp\"}\n  /\n  clamp_min(otelcol_exporter_queue_capacity{component_id=\"otelcol.exporter.googlecloud.gcp\"}, 1)\n)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0.8
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ]
+                    },
+                    "reducer": {
+                      "params": [],
+                      "type": "last"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "10m",
+          "labels": {
+            "component": "observability",
+            "domain": "external-exporter",
+            "destination": "gcp",
+            "failure_class": "queue_utilization",
+            "severity": "warning"
+          },
+          "noDataState": "OK",
+          "title": "External GCP exporter queue utilization",
+          "uid": "external_gcp_queue_utilization"
+        },
+        {
+          "annotations": {
+            "summary": "OCI Monitoring の外部Alloy exporterでqueue enqueue failureを検知しました。",
+            "description": "exporter={{ $labels.exporter }} / destination=oci の enqueue_failed_*_total が5分rateで正です。外部destinationへの送信キュー投入失敗をlocal datasourceで観測しています。"
+          },
+          "condition": "B",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "sum by (component_path, component_id, exporter) (\n  rate(otelcol_exporter_enqueue_failed_log_records_total{component_id=\"otelcol.exporter.otlphttp.oci_monitoring\"}[5m])\n  or rate(otelcol_exporter_enqueue_failed_metric_points_total{component_id=\"otelcol.exporter.otlphttp.oci_monitoring\"}[5m])\n  or rate(otelcol_exporter_enqueue_failed_spans_total{component_id=\"otelcol.exporter.otlphttp.oci_monitoring\"}[5m])\n)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ]
+                    },
+                    "reducer": {
+                      "params": [],
+                      "type": "last"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "5m",
+          "labels": {
+            "component": "observability",
+            "domain": "external-exporter",
+            "destination": "oci",
+            "failure_class": "enqueue_failure",
+            "severity": "warning"
+          },
+          "noDataState": "OK",
+          "title": "External OCI Monitoring exporter enqueue failure",
+          "uid": "external_oci_enqueue_failure"
+        },
+        {
+          "annotations": {
+            "summary": "OCI Monitoring の外部Alloy exporterでsend failureを検知しました。",
+            "description": "exporter={{ $labels.exporter }} / destination=oci の send_failed_*_total が5分rateで正です。外部destinationへの送信失敗をlocal datasourceで観測しています。"
+          },
+          "condition": "B",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "sum by (component_path, component_id, exporter) (\n  rate(otelcol_exporter_send_failed_log_records_total{component_id=\"otelcol.exporter.otlphttp.oci_monitoring\"}[5m])\n  or rate(otelcol_exporter_send_failed_metric_points_total{component_id=\"otelcol.exporter.otlphttp.oci_monitoring\"}[5m])\n  or rate(otelcol_exporter_send_failed_spans_total{component_id=\"otelcol.exporter.otlphttp.oci_monitoring\"}[5m])\n)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ]
+                    },
+                    "reducer": {
+                      "params": [],
+                      "type": "last"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "5m",
+          "labels": {
+            "component": "observability",
+            "domain": "external-exporter",
+            "destination": "oci",
+            "failure_class": "send_failure",
+            "severity": "warning"
+          },
+          "noDataState": "OK",
+          "title": "External OCI Monitoring exporter send failure",
+          "uid": "external_oci_send_failure"
+        },
+        {
+          "annotations": {
+            "summary": "OCI Monitoring の外部Alloy exporter queue が高使用率です。",
+            "description": "exporter={{ $labels.exporter }} / destination=oci / signal={{ $labels.data_type }} の queue_size が queue_capacity の80%を10分以上占有しています。"
+          },
+          "condition": "B",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "max by (component_path, component_id, exporter, data_type) (\n  otelcol_exporter_queue_size{component_id=\"otelcol.exporter.otlphttp.oci_monitoring\"}\n  /\n  clamp_min(otelcol_exporter_queue_capacity{component_id=\"otelcol.exporter.otlphttp.oci_monitoring\"}, 1)\n)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0.8
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ]
+                    },
+                    "reducer": {
+                      "params": [],
+                      "type": "last"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "10m",
+          "labels": {
+            "component": "observability",
+            "domain": "external-exporter",
+            "destination": "oci",
+            "failure_class": "queue_utilization",
+            "severity": "warning"
+          },
+          "noDataState": "OK",
+          "title": "External OCI Monitoring exporter queue utilization",
+          "uid": "external_oci_queue_utilization"
+        },
+        {
+          "annotations": {
+            "summary": "Grafana Cloud の外部Alloy exporterでqueue enqueue failureを検知しました。",
+            "description": "exporter={{ $labels.exporter }} / destination=grafana_cloud の enqueue_failed_*_total が5分rateで正です。外部destinationへの送信キュー投入失敗をlocal datasourceで観測しています。"
+          },
+          "condition": "B",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "sum by (component_path, component_id, exporter) (\n  rate(otelcol_exporter_enqueue_failed_log_records_total{component_id=\"otelcol.exporter.otlphttp.grafana_cloud\"}[5m])\n  or rate(otelcol_exporter_enqueue_failed_metric_points_total{component_id=\"otelcol.exporter.otlphttp.grafana_cloud\"}[5m])\n  or rate(otelcol_exporter_enqueue_failed_spans_total{component_id=\"otelcol.exporter.otlphttp.grafana_cloud\"}[5m])\n)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ]
+                    },
+                    "reducer": {
+                      "params": [],
+                      "type": "last"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "5m",
+          "labels": {
+            "component": "observability",
+            "domain": "external-exporter",
+            "destination": "grafana_cloud",
+            "failure_class": "enqueue_failure",
+            "severity": "warning"
+          },
+          "noDataState": "OK",
+          "title": "External Grafana Cloud exporter enqueue failure",
+          "uid": "external_grafana_cloud_enqueue_failure"
+        },
+        {
+          "annotations": {
+            "summary": "Grafana Cloud の外部Alloy exporterでsend failureを検知しました。",
+            "description": "exporter={{ $labels.exporter }} / destination=grafana_cloud の send_failed_*_total が5分rateで正です。外部destinationへの送信失敗をlocal datasourceで観測しています。"
+          },
+          "condition": "B",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "sum by (component_path, component_id, exporter) (\n  rate(otelcol_exporter_send_failed_log_records_total{component_id=\"otelcol.exporter.otlphttp.grafana_cloud\"}[5m])\n  or rate(otelcol_exporter_send_failed_metric_points_total{component_id=\"otelcol.exporter.otlphttp.grafana_cloud\"}[5m])\n  or rate(otelcol_exporter_send_failed_spans_total{component_id=\"otelcol.exporter.otlphttp.grafana_cloud\"}[5m])\n)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ]
+                    },
+                    "reducer": {
+                      "params": [],
+                      "type": "last"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "5m",
+          "labels": {
+            "component": "observability",
+            "domain": "external-exporter",
+            "destination": "grafana_cloud",
+            "failure_class": "send_failure",
+            "severity": "warning"
+          },
+          "noDataState": "OK",
+          "title": "External Grafana Cloud exporter send failure",
+          "uid": "external_grafana_cloud_send_failure"
+        },
+        {
+          "annotations": {
+            "summary": "Grafana Cloud の外部Alloy exporter queue が高使用率です。",
+            "description": "exporter={{ $labels.exporter }} / destination=grafana_cloud / signal={{ $labels.data_type }} の queue_size が queue_capacity の80%を10分以上占有しています。"
+          },
+          "condition": "B",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "max by (component_path, component_id, exporter, data_type) (\n  otelcol_exporter_queue_size{component_id=\"otelcol.exporter.otlphttp.grafana_cloud\"}\n  /\n  clamp_min(otelcol_exporter_queue_capacity{component_id=\"otelcol.exporter.otlphttp.grafana_cloud\"}, 1)\n)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0.8
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ]
+                    },
+                    "reducer": {
+                      "params": [],
+                      "type": "last"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "10m",
+          "labels": {
+            "component": "observability",
+            "domain": "external-exporter",
+            "destination": "grafana_cloud",
+            "failure_class": "queue_utilization",
+            "severity": "warning"
+          },
+          "noDataState": "OK",
+          "title": "External Grafana Cloud exporter queue utilization",
+          "uid": "external_grafana_cloud_queue_utilization"
+        },
+        {
+          "annotations": {
+            "summary": "New Relic の外部Alloy exporterでqueue enqueue failureを検知しました。",
+            "description": "exporter={{ $labels.exporter }} / destination=new_relic の enqueue_failed_*_total が5分rateで正です。外部destinationへの送信キュー投入失敗をlocal datasourceで観測しています。"
+          },
+          "condition": "B",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "sum by (component_path, component_id, exporter) (\n  rate(otelcol_exporter_enqueue_failed_log_records_total{component_id=\"otelcol.exporter.otlphttp.new_relic\"}[5m])\n  or rate(otelcol_exporter_enqueue_failed_metric_points_total{component_id=\"otelcol.exporter.otlphttp.new_relic\"}[5m])\n  or rate(otelcol_exporter_enqueue_failed_spans_total{component_id=\"otelcol.exporter.otlphttp.new_relic\"}[5m])\n)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ]
+                    },
+                    "reducer": {
+                      "params": [],
+                      "type": "last"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "5m",
+          "labels": {
+            "component": "observability",
+            "domain": "external-exporter",
+            "destination": "new_relic",
+            "failure_class": "enqueue_failure",
+            "severity": "warning"
+          },
+          "noDataState": "OK",
+          "title": "External New Relic exporter enqueue failure",
+          "uid": "external_new_relic_enqueue_failure"
+        },
+        {
+          "annotations": {
+            "summary": "New Relic の外部Alloy exporterでsend failureを検知しました。",
+            "description": "exporter={{ $labels.exporter }} / destination=new_relic の send_failed_*_total が5分rateで正です。外部destinationへの送信失敗をlocal datasourceで観測しています。"
+          },
+          "condition": "B",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "sum by (component_path, component_id, exporter) (\n  rate(otelcol_exporter_send_failed_log_records_total{component_id=\"otelcol.exporter.otlphttp.new_relic\"}[5m])\n  or rate(otelcol_exporter_send_failed_metric_points_total{component_id=\"otelcol.exporter.otlphttp.new_relic\"}[5m])\n  or rate(otelcol_exporter_send_failed_spans_total{component_id=\"otelcol.exporter.otlphttp.new_relic\"}[5m])\n)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ]
+                    },
+                    "reducer": {
+                      "params": [],
+                      "type": "last"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "5m",
+          "labels": {
+            "component": "observability",
+            "domain": "external-exporter",
+            "destination": "new_relic",
+            "failure_class": "send_failure",
+            "severity": "warning"
+          },
+          "noDataState": "OK",
+          "title": "External New Relic exporter send failure",
+          "uid": "external_new_relic_send_failure"
+        },
+        {
+          "annotations": {
+            "summary": "New Relic の外部Alloy exporter queue が高使用率です。",
+            "description": "exporter={{ $labels.exporter }} / destination=new_relic / signal={{ $labels.data_type }} の queue_size が queue_capacity の80%を10分以上占有しています。"
+          },
+          "condition": "B",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "max by (component_path, component_id, exporter, data_type) (\n  otelcol_exporter_queue_size{component_id=\"otelcol.exporter.otlphttp.new_relic\"}\n  /\n  clamp_min(otelcol_exporter_queue_capacity{component_id=\"otelcol.exporter.otlphttp.new_relic\"}, 1)\n)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0.8
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ]
+                    },
+                    "reducer": {
+                      "params": [],
+                      "type": "last"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "10m",
+          "labels": {
+            "component": "observability",
+            "domain": "external-exporter",
+            "destination": "new_relic",
+            "failure_class": "queue_utilization",
+            "severity": "warning"
+          },
+          "noDataState": "OK",
+          "title": "External New Relic exporter queue utilization",
+          "uid": "external_new_relic_queue_utilization"
+        },
+        {
+          "annotations": {
+            "summary": "Datadog の外部Alloy exporterでqueue enqueue failureを検知しました。",
+            "description": "exporter={{ $labels.exporter }} / destination=datadog の enqueue_failed_*_total が5分rateで正です。外部destinationへの送信キュー投入失敗をlocal datasourceで観測しています。"
+          },
+          "condition": "B",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "sum by (component_path, component_id, exporter) (\n  rate(otelcol_exporter_enqueue_failed_log_records_total{component_id=\"otelcol.exporter.otlphttp.datadog\"}[5m])\n  or rate(otelcol_exporter_enqueue_failed_metric_points_total{component_id=\"otelcol.exporter.otlphttp.datadog\"}[5m])\n  or rate(otelcol_exporter_enqueue_failed_spans_total{component_id=\"otelcol.exporter.otlphttp.datadog\"}[5m])\n)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ]
+                    },
+                    "reducer": {
+                      "params": [],
+                      "type": "last"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "5m",
+          "labels": {
+            "component": "observability",
+            "domain": "external-exporter",
+            "destination": "datadog",
+            "failure_class": "enqueue_failure",
+            "severity": "warning"
+          },
+          "noDataState": "OK",
+          "title": "External Datadog exporter enqueue failure",
+          "uid": "external_datadog_enqueue_failure"
+        },
+        {
+          "annotations": {
+            "summary": "Datadog の外部Alloy exporterでsend failureを検知しました。",
+            "description": "exporter={{ $labels.exporter }} / destination=datadog の send_failed_*_total が5分rateで正です。外部destinationへの送信失敗をlocal datasourceで観測しています。"
+          },
+          "condition": "B",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "sum by (component_path, component_id, exporter) (\n  rate(otelcol_exporter_send_failed_log_records_total{component_id=\"otelcol.exporter.otlphttp.datadog\"}[5m])\n  or rate(otelcol_exporter_send_failed_metric_points_total{component_id=\"otelcol.exporter.otlphttp.datadog\"}[5m])\n  or rate(otelcol_exporter_send_failed_spans_total{component_id=\"otelcol.exporter.otlphttp.datadog\"}[5m])\n)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ]
+                    },
+                    "reducer": {
+                      "params": [],
+                      "type": "last"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "5m",
+          "labels": {
+            "component": "observability",
+            "domain": "external-exporter",
+            "destination": "datadog",
+            "failure_class": "send_failure",
+            "severity": "warning"
+          },
+          "noDataState": "OK",
+          "title": "External Datadog exporter send failure",
+          "uid": "external_datadog_send_failure"
+        },
+        {
+          "annotations": {
+            "summary": "Datadog の外部Alloy exporter queue が高使用率です。",
+            "description": "exporter={{ $labels.exporter }} / destination=datadog / signal={{ $labels.data_type }} の queue_size が queue_capacity の80%を10分以上占有しています。"
+          },
+          "condition": "B",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "max by (component_path, component_id, exporter, data_type) (\n  otelcol_exporter_queue_size{component_id=\"otelcol.exporter.otlphttp.datadog\"}\n  /\n  clamp_min(otelcol_exporter_queue_capacity{component_id=\"otelcol.exporter.otlphttp.datadog\"}, 1)\n)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0.8
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ]
+                    },
+                    "reducer": {
+                      "params": [],
+                      "type": "last"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "10m",
+          "labels": {
+            "component": "observability",
+            "domain": "external-exporter",
+            "destination": "datadog",
+            "failure_class": "queue_utilization",
+            "severity": "warning"
+          },
+          "noDataState": "OK",
+          "title": "External Datadog exporter queue utilization",
+          "uid": "external_datadog_queue_utilization"
+        },
+        {
+          "annotations": {
+            "summary": "Uptrace の外部Alloy exporterでqueue enqueue failureを検知しました。",
+            "description": "exporter={{ $labels.exporter }} / destination=uptrace の enqueue_failed_*_total が5分rateで正です。外部destinationへの送信キュー投入失敗をlocal datasourceで観測しています。"
+          },
+          "condition": "B",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "sum by (component_path, component_id, exporter) (\n  rate(otelcol_exporter_enqueue_failed_log_records_total{component_id=\"otelcol.exporter.otlphttp.uptrace\"}[5m])\n  or rate(otelcol_exporter_enqueue_failed_metric_points_total{component_id=\"otelcol.exporter.otlphttp.uptrace\"}[5m])\n  or rate(otelcol_exporter_enqueue_failed_spans_total{component_id=\"otelcol.exporter.otlphttp.uptrace\"}[5m])\n)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ]
+                    },
+                    "reducer": {
+                      "params": [],
+                      "type": "last"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "5m",
+          "labels": {
+            "component": "observability",
+            "domain": "external-exporter",
+            "destination": "uptrace",
+            "failure_class": "enqueue_failure",
+            "severity": "warning"
+          },
+          "noDataState": "OK",
+          "title": "External Uptrace exporter enqueue failure",
+          "uid": "external_uptrace_enqueue_failure"
+        },
+        {
+          "annotations": {
+            "summary": "Uptrace の外部Alloy exporterでsend failureを検知しました。",
+            "description": "exporter={{ $labels.exporter }} / destination=uptrace の send_failed_*_total が5分rateで正です。外部destinationへの送信失敗をlocal datasourceで観測しています。"
+          },
+          "condition": "B",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "sum by (component_path, component_id, exporter) (\n  rate(otelcol_exporter_send_failed_log_records_total{component_id=\"otelcol.exporter.otlphttp.uptrace\"}[5m])\n  or rate(otelcol_exporter_send_failed_metric_points_total{component_id=\"otelcol.exporter.otlphttp.uptrace\"}[5m])\n  or rate(otelcol_exporter_send_failed_spans_total{component_id=\"otelcol.exporter.otlphttp.uptrace\"}[5m])\n)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ]
+                    },
+                    "reducer": {
+                      "params": [],
+                      "type": "last"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "5m",
+          "labels": {
+            "component": "observability",
+            "domain": "external-exporter",
+            "destination": "uptrace",
+            "failure_class": "send_failure",
+            "severity": "warning"
+          },
+          "noDataState": "OK",
+          "title": "External Uptrace exporter send failure",
+          "uid": "external_uptrace_send_failure"
+        },
+        {
+          "annotations": {
+            "summary": "Uptrace の外部Alloy exporter queue が高使用率です。",
+            "description": "exporter={{ $labels.exporter }} / destination=uptrace / signal={{ $labels.data_type }} の queue_size が queue_capacity の80%を10分以上占有しています。"
+          },
+          "condition": "B",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "max by (component_path, component_id, exporter, data_type) (\n  otelcol_exporter_queue_size{component_id=\"otelcol.exporter.otlphttp.uptrace\"}\n  /\n  clamp_min(otelcol_exporter_queue_capacity{component_id=\"otelcol.exporter.otlphttp.uptrace\"}, 1)\n)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0.8
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ]
+                    },
+                    "reducer": {
+                      "params": [],
+                      "type": "last"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "10m",
+          "labels": {
+            "component": "observability",
+            "domain": "external-exporter",
+            "destination": "uptrace",
+            "failure_class": "queue_utilization",
+            "severity": "warning"
+          },
+          "noDataState": "OK",
+          "title": "External Uptrace exporter queue utilization",
+          "uid": "external_uptrace_queue_utilization"
+        }
+      ]
+    },
+    {
+      "folder": "Platform",
+      "interval": "1m",
+      "name": "cloud-input-health",
+      "orgId": 1,
+      "rules": [
+        {
+          "annotations": {
+            "summary": "Cloud log input または host journal の rate limit drop が発生しています。",
+            "description": "入力元ごとの Loki processing drop が継続しています。receiver error、provider側 backlog、または入力過多を確認してください。"
+          },
+          "condition": "B",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "sum by (job, drop_counter_reason) (rate(loki_process_dropped_lines_total{job=~\"loki.process.(host|cloud_logging|oci_streaming)\"}[5m]))",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ]
+                    },
+                    "reducer": {
+                      "params": [],
+                      "type": "last"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "5m",
+          "labels": {
+            "component": "observability",
+            "domain": "cloud-input",
+            "failure_class": "drop",
+            "severity": "warning"
+          },
+          "noDataState": "OK",
+          "title": "Cloud input dropped log lines",
+          "uid": "cloud_input_dropped_lines"
+        },
+        {
+          "annotations": {
+            "summary": "64 KiB制限により入力ログ本文がtruncateされています。"
+          },
+          "condition": "B",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "sum by (job, field) (rate(loki_process_truncated_fields_total{job=~\"loki.process.(host|cloud_logging|oci_streaming)\"}[5m]))",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ]
+                    },
+                    "reducer": {
+                      "params": [],
+                      "type": "last"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "10m",
+          "labels": {
+            "component": "observability",
+            "domain": "cloud-input",
+            "failure_class": "truncate",
+            "severity": "info"
+          },
+          "noDataState": "OK",
+          "title": "Cloud input truncated log lines",
+          "uid": "cloud_input_truncated_lines"
+        },
+        {
+          "annotations": {
+            "summary": "Cloud log receiverのエラーまたは未ack backlogが増加しています。"
+          },
+          "condition": "B",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "sum(rate(loki_source_journal_target_parsing_errors_total[5m])) or sum(rate(loki_source_gcplog_pull_parsing_errors_total[5m])) or sum(rate(otelcol_receiver_refused_log_records{receiver=\"awscloudwatch\"}[5m]))",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ]
+                    },
+                    "reducer": {
+                      "params": [],
+                      "type": "last"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "5m",
+          "labels": {
+            "component": "observability",
+            "domain": "cloud-input",
+            "failure_class": "receiver-error",
+            "severity": "critical"
+          },
+          "noDataState": "OK",
+          "title": "Cloud log receiver errors",
+          "uid": "cloud_input_receiver_errors"
+        }
+      ]
+    },
+    {
+      "folder": "Platform",
+      "interval": "1m",
+      "name": "tor-health",
+      "orgId": 1,
+      "rules": [
+        {
+          "annotations": {
+            "summary": "tor.prom が 3 分以上更新されていません。tor-metrics timer と MetricsPort を確認してください。"
+          },
+          "condition": "B",
+          "dashboardUid": "tor",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "(time() - node_textfile_mtime_seconds{file=~\".*/tor\\\\.prom\"} > bool 180)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ],
+                      "reducer": {
+                        "params": [],
+                        "type": "last"
+                      },
+                      "type": "query"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "5m",
+          "labels": {
+            "component": "tor",
+            "severity": "critical"
+          },
+          "noDataState": "NoData",
+          "panelId": 1,
+          "title": "Tor metrics textfile is stale",
+          "uid": "tor_metrics_stale"
+        },
+        {
+          "annotations": {
+            "summary": "Tor MetricsPort からメトリクスを取得できません。relay / bridge の unit と loopback 9035/9036 を確認してください。"
+          },
+          "condition": "B",
+          "dashboardUid": "tor",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "(min(tor_metrics_up) < bool 1)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ],
+                      "reducer": {
+                        "params": [],
+                        "type": "last"
+                      },
+                      "type": "query"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "10m",
+          "labels": {
+            "component": "tor",
+            "severity": "critical"
+          },
+          "noDataState": "NoData",
+          "panelId": 1,
+          "title": "Tor metrics source is down",
+          "uid": "tor_metrics_source_down"
+        },
+        {
+          "annotations": {
+            "summary": "1 時間以上 Running flag がありません。hibernation ではない場合は network と ORPort を確認してください。"
+          },
+          "condition": "B",
+          "dashboardUid": "tor",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "(tor_relay_flag{type=\"Running\"} == bool 0) unless on() (tor_onionoo_hibernating{tor_role=\"relay\"} == 1)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ],
+                      "reducer": {
+                        "params": [],
+                        "type": "last"
+                      },
+                      "type": "query"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "1h",
+          "labels": {
+            "component": "tor",
+            "severity": "critical"
+          },
+          "noDataState": "NoData",
+          "panelId": 9,
+          "title": "Tor relay is not running",
+          "uid": "tor_relay_not_running"
+        },
+        {
+          "annotations": {
+            "summary": "6 時間以上 relay の転送がありません。hibernation でなければ consensus と接続を確認してください。"
+          },
+          "condition": "B",
+          "dashboardUid": "tor",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "(sum(rate(tor_relay_traffic_bytes{job=\"node\"}[6h])) == bool 0) unless on() (tor_onionoo_hibernating{tor_role=\"relay\"} == 1)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ],
+                      "reducer": {
+                        "params": [],
+                        "type": "last"
+                      },
+                      "type": "query"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "1h",
+          "labels": {
+            "component": "tor",
+            "severity": "warning"
+          },
+          "noDataState": "NoData",
+          "panelId": 3,
+          "title": "Tor relay traffic stopped",
+          "uid": "tor_relay_traffic_stopped"
+        },
+        {
+          "annotations": {
+            "summary": "TCP port exhaustion が発生しています。ConnLimit と file descriptor 上限を確認してください。"
+          },
+          "condition": "B",
+          "dashboardUid": "tor",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "(increase(tor_relay_load_tcp_exhaustion_total{job=\"node\"}[15m]) > bool 0)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ],
+                      "reducer": {
+                        "params": [],
+                        "type": "last"
+                      },
+                      "type": "query"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "15m",
+          "labels": {
+            "component": "tor",
+            "severity": "critical"
+          },
+          "noDataState": "NoData",
+          "panelId": 8,
+          "title": "Tor relay ran out of TCP ports",
+          "uid": "tor_relay_tcp_exhaustion"
+        },
+        {
+          "annotations": {
+            "summary": "onionskin を drop しています。CPU 飽和または過負荷の可能性があります。"
+          },
+          "condition": "B",
+          "dashboardUid": "tor",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "(increase(tor_relay_load_onionskins_total{job=\"node\",action=\"dropped\"}[15m]) > bool 0)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ],
+                      "reducer": {
+                        "params": [],
+                        "type": "last"
+                      },
+                      "type": "query"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "30m",
+          "labels": {
+            "component": "tor",
+            "severity": "warning"
+          },
+          "noDataState": "NoData",
+          "panelId": 8,
+          "title": "Tor relay is dropping onionskins",
+          "uid": "tor_relay_onionskin_drop"
+        },
+        {
+          "annotations": {
+            "summary": "OOM によりメモリが解放されました。relay のメモリ使用量と host の空きメモリを確認してください。"
+          },
+          "condition": "B",
+          "dashboardUid": "tor",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "(increase(tor_relay_load_oom_bytes_total{job=\"node\"}[15m]) > bool 0)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ],
+                      "reducer": {
+                        "params": [],
+                        "type": "last"
+                      },
+                      "type": "query"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "15m",
+          "labels": {
+            "component": "tor",
+            "severity": "critical"
+          },
+          "noDataState": "NoData",
+          "panelId": 8,
+          "title": "Tor relay freed memory under OOM",
+          "uid": "tor_relay_oom"
+        },
+        {
+          "annotations": {
+            "summary": "socket 使用率が上限の 90% を超えています。"
+          },
+          "condition": "B",
+          "dashboardUid": "tor",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "(tor_relay_load_socket_total{job=\"node\",state=\"opened\"} / ignoring(state) tor_relay_load_socket_total{job=\"node\",state=\"\"} > bool 0.9)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ],
+                      "reducer": {
+                        "params": [],
+                        "type": "last"
+                      },
+                      "type": "query"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "15m",
+          "labels": {
+            "component": "tor",
+            "severity": "warning"
+          },
+          "noDataState": "NoData",
+          "panelId": 7,
+          "title": "Tor relay socket usage is high",
+          "uid": "tor_relay_socket_high"
+        },
+        {
+          "annotations": {
+            "summary": "Onionoo を取得できていません。hibernation 判定ができないため、状態確認はローカル指標で行ってください。"
+          },
+          "condition": "B",
+          "dashboardUid": "tor",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "(tor_onionoo_up == bool 0)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ],
+                      "reducer": {
+                        "params": [],
+                        "type": "last"
+                      },
+                      "type": "query"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "1h",
+          "labels": {
+            "component": "tor",
+            "severity": "warning"
+          },
+          "noDataState": "NoData",
+          "panelId": 9,
+          "title": "Tor Onionoo data is unavailable",
+          "uid": "tor_onionoo_unavailable"
+        },
+        {
+          "annotations": {
+            "summary": "ディレクトリ権威の推奨バージョンではありません。flake の nixpkgs を更新してください。"
+          },
+          "condition": "B",
+          "dashboardUid": "tor",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "(tor_onionoo_recommended_version == bool 0)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ],
+                      "reducer": {
+                        "params": [],
+                        "type": "last"
+                      },
+                      "type": "query"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "6h",
+          "labels": {
+            "component": "tor",
+            "severity": "warning"
+          },
+          "noDataState": "NoData",
+          "panelId": 9,
+          "title": "Tor version is not recommended",
+          "uid": "tor_version_not_recommended"
+        },
+        {
+          "annotations": {
+            "summary": "直近 1 時間に overload が報告されています。OOM / onionskin drop / TCP exhaustion を確認してください。"
+          },
+          "condition": "B",
+          "dashboardUid": "tor",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "((time() - tor_onionoo_overload_general_timestamp < bool 3600) * (tor_onionoo_overload_general_timestamp > bool 0))",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ],
+                      "reducer": {
+                        "params": [],
+                        "type": "last"
+                      },
+                      "type": "query"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "15m",
+          "labels": {
+            "component": "tor",
+            "severity": "warning"
+          },
+          "noDataState": "NoData",
+          "panelId": 12,
+          "title": "Tor relay reported overload",
+          "uid": "tor_relay_overloaded"
+        },
+        {
+          "annotations": {
+            "summary": "WebTunnel bridge の MetricsPort を取得できません。tor-webtunnel unit を確認してください。"
+          },
+          "condition": "B",
+          "dashboardUid": "tor",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "(tor_metrics_up{tor_role=\"bridge\"} == bool 0)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ],
+                      "reducer": {
+                        "params": [],
+                        "type": "last"
+                      },
+                      "type": "query"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "15m",
+          "labels": {
+            "component": "tor",
+            "severity": "warning"
+          },
+          "noDataState": "NoData",
+          "panelId": 13,
+          "title": "Tor bridge metrics source is down",
+          "uid": "tor_bridge_metrics_down"
+        },
+        {
+          "annotations": {
+            "summary": "bridgestrap が bridge を running と判定していません。WebTunnel と Caddy を確認してください。"
+          },
+          "condition": "B",
+          "dashboardUid": "tor",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "(tor_onionoo_running{tor_role=\"bridge\"} == bool 0)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ],
+                      "reducer": {
+                        "params": [],
+                        "type": "last"
+                      },
+                      "type": "query"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "1h",
+          "labels": {
+            "component": "tor",
+            "severity": "warning"
+          },
+          "noDataState": "NoData",
+          "panelId": 15,
+          "title": "Tor bridge is not running",
+          "uid": "tor_onionoo_bridge_not_running"
+        }
+      ,
+        {
+          "annotations": {
+            "summary": "relay のメモリ使用量が 4GiB を10分以上超えています。OOM の前兆の可能性があるため、回線作成要求の急増がないか確認してください。"
+          },
+          "condition": "B",
+          "dashboardUid": "tor",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "tor_service_memory_current_bytes{tor_role=\"relay\"}",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ],
+                      "reducer": {
+                        "params": [],
+                        "type": "last"
+                      },
+                      "type": "query"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "10m",
+          "labels": {
+            "component": "tor",
+            "severity": "warning"
+          },
+          "noDataState": "NoData",
+          "title": "Tor relay memory usage is high",
+          "uid": "tor_relay_memory_high"
+        },
+        {
+          "annotations": {
+            "summary": "tor.service が再起動しました（再起動カウンタが増加）。Guard の uptime 記録がリセットされるため、再起動の理由を確認してください。"
+          },
+          "condition": "B",
+          "dashboardUid": "tor",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "increase(tor_service_restarts{tor_role=\"relay\"}[15m])",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ],
+                      "reducer": {
+                        "params": [],
+                        "type": "last"
+                      },
+                      "type": "query"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "0m",
+          "labels": {
+            "component": "tor",
+            "severity": "warning"
+          },
+          "noDataState": "NoData",
+          "title": "Tor relay restarted",
+          "uid": "tor_relay_restarted"
+        }
+      ]
+    },
+    {
+      "folder": "Platform",
+      "interval": "1m",
+      "name": "tailnet-health",
+      "orgId": 1,
+      "rules": [
+        {
+          "annotations": {
+            "summary": "Tailscale の textfile exporter が metrics を書けていません。tailscale-metrics.service と tailscaled を確認してください。"
+          },
+          "condition": "B",
+          "dashboardUid": "tailnet",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "tailscale_metrics_up == bool 0",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ],
+                      "reducer": {
+                        "params": [],
+                        "type": "last"
+                      },
+                      "type": "query"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "2m",
+          "labels": {
+            "component": "tailnet",
+            "severity": "critical"
+          },
+          "noDataState": "Alerting",
+          "panelId": 1,
+          "title": "Tailscale metrics are missing",
+          "uid": "tailnet_metrics_missing"
+        },
+        {
+          "annotations": {
+            "summary": "tailscale.prom が 3 分以上更新されていません。tailscale-metrics.timer を確認してください。"
+          },
+          "condition": "B",
+          "dashboardUid": "tailnet",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "(time() - node_textfile_mtime_seconds{file=~\".*/tailscale\\\\.prom\"} > bool 180)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ],
+                      "reducer": {
+                        "params": [],
+                        "type": "last"
+                      },
+                      "type": "query"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "5m",
+          "labels": {
+            "component": "tailnet",
+            "severity": "critical"
+          },
+          "noDataState": "Alerting",
+          "panelId": 2,
+          "title": "Tailscale textfile is stale",
+          "uid": "tailnet_textfile_stale"
+        },
+        {
+          "annotations": {
+            "summary": "tailscale status --json の Health が空ではありません。issue の内容を確認してください。"
+          },
+          "condition": "B",
+          "dashboardUid": "tailnet",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "tailscale_health_ok == bool 0",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ],
+                      "reducer": {
+                        "params": [],
+                        "type": "last"
+                      },
+                      "type": "query"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "10m",
+          "labels": {
+            "component": "tailnet",
+            "severity": "warning"
+          },
+          "noDataState": "Alerting",
+          "panelId": 3,
+          "title": "Tailscale reports a health issue",
+          "uid": "tailnet_health_issue"
+        },
+        {
+          "annotations": {
+            "summary": "compose-tailnet.service が active ではありません。serve 設定の再適用を確認してください。"
+          },
+          "condition": "B",
+          "dashboardUid": "tailnet",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "tailscale_compose_tailnet_active == bool 0",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ],
+                      "reducer": {
+                        "params": [],
+                        "type": "last"
+                      },
+                      "type": "query"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "5m",
+          "labels": {
+            "component": "tailnet",
+            "severity": "critical"
+          },
+          "noDataState": "NoData",
+          "panelId": 4,
+          "title": "Compose tailnet unit is not active",
+          "uid": "tailnet_compose_unit_down"
+        },
+        {
+          "annotations": {
+            "summary": "serve 設定はあるが MagicDNS で解決できない Service があります。control plane の承認状態を確認してください。"
+          },
+          "condition": "B",
+          "dashboardUid": "tailnet",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "tailscale_service_resolvable == bool 0",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ],
+                      "reducer": {
+                        "params": [],
+                        "type": "last"
+                      },
+                      "type": "query"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "10m",
+          "labels": {
+            "component": "tailnet",
+            "severity": "warning"
+          },
+          "noDataState": "NoData",
+          "panelId": 5,
+          "title": "Tailscale Service is not resolvable",
+          "uid": "tailnet_service_unresolved"
+        },
+        {
+          "annotations": {
+            "summary": "主要 Tailscale Service の HTTPS probe が失敗しています。backend と serve 経路を確認してください。"
+          },
+          "condition": "B",
+          "dashboardUid": "tailnet",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "tailscale_service_probe_success{service=~\"svc:(grafana|gitea)\"} == bool 0",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ],
+                      "reducer": {
+                        "params": [],
+                        "type": "last"
+                      },
+                      "type": "query"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "10m",
+          "labels": {
+            "component": "tailnet",
+            "severity": "critical"
+          },
+          "noDataState": "NoData",
+          "panelId": 6,
+          "title": "Tailscale Service probe failed",
+          "uid": "tailnet_service_probe_failed"
+        },
+        {
+          "annotations": {
+            "summary": "14 日以内に期限切れになる Tailscale node key があります。再認証を準備してください。"
+          },
+          "condition": "B",
+          "dashboardUid": "tailnet",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "((tailscale_peer_key_expiry_seconds - time()) < bool 1209600)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ],
+                      "reducer": {
+                        "params": [],
+                        "type": "last"
+                      },
+                      "type": "query"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "1h",
+          "labels": {
+            "component": "tailnet",
+            "severity": "warning"
+          },
+          "noDataState": "NoData",
+          "panelId": 7,
+          "title": "Tailscale key expiry is near",
+          "uid": "tailnet_key_expiry_warning"
+        },
+        {
+          "annotations": {
+            "summary": "3 日以内に期限切れになる Tailscale node key があります。"
+          },
+          "condition": "B",
+          "dashboardUid": "tailnet",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "((tailscale_peer_key_expiry_seconds - time()) < bool 259200)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ],
+                      "reducer": {
+                        "params": [],
+                        "type": "last"
+                      },
+                      "type": "query"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "1h",
+          "labels": {
+            "component": "tailnet",
+            "severity": "critical"
+          },
+          "noDataState": "NoData",
+          "panelId": 8,
+          "title": "Tailscale key expiry is imminent",
+          "uid": "tailnet_key_expiry_critical"
+        },
+        {
+          "annotations": {
+            "summary": "Tailscale の UDP 到達性が失われています。NAT / firewall / DERP を確認してください。"
+          },
+          "condition": "B",
+          "dashboardUid": "tailnet",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "tailscale_netcheck_udp_ok == bool 0",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ],
+                      "reducer": {
+                        "params": [],
+                        "type": "last"
+                      },
+                      "type": "query"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "15m",
+          "labels": {
+            "component": "tailnet",
+            "severity": "warning"
+          },
+          "noDataState": "NoData",
+          "panelId": 9,
+          "title": "Tailscale netcheck cannot use UDP",
+          "uid": "tailnet_netcheck_udp_failed"
+        },
+        {
+          "annotations": {
+            "summary": "hermes-agent が tailnet から offline です。sidecar と auth key を確認してください。"
+          },
+          "condition": "B",
+          "dashboardUid": "tailnet",
+          "data": [
+            {
+              "datasourceUid": "PBFA97CFB590B2093",
+              "model": {
+                "editorMode": "code",
+                "expr": "tailscale_peer_online{peer=\"hermes-agent\"} == bool 0",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              },
+              "queryType": "",
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "A"
+                      ],
+                      "reducer": {
+                        "params": [],
+                        "type": "last"
+                      },
+                      "type": "query"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              },
+              "queryType": "",
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              }
+            }
+          ],
+          "execErrState": "Error",
+          "for": "10m",
+          "labels": {
+            "component": "tailnet",
+            "severity": "warning"
+          },
+          "noDataState": "NoData",
+          "panelId": 10,
+          "title": "Hermes tailnet node is offline",
+          "uid": "tailnet_hermes_offline"
+        }
+      ]
+    }
+  ]
+}
