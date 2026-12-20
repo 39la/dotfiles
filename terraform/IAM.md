@@ -34,7 +34,8 @@ Terraform / OpenTofu 全体の IAM 設計判断。resource の一覧はコード
   変更できるため、この root 専用。
 - `TerraformObservability`: Streaming / Connector / APM。user / group は名前で限定。
 - `TerraformStateBackend`: `tofu-state` の object のみ。
-- `compose-runtime`: instance principal。Vault secret、metrics、log、audit の read。
+- `compose-runtime`: instance principal。GCP credentials と AWS access key の Vault
+  secret 3件、metrics、log、audit の read。
 - 管理者 `Administrators` は break-glass。`DEFAULT` profile は stage 0 だけ。
 
 state bucket と Customer Secret Key は Terraform 管理外。backend group / user /
@@ -43,8 +44,9 @@ policy は Terraform 管理なので、新規 state では stage 0 の後に imp
 ## AWS
 
 - `PersonalAdmin`: 人間の管理者。break-glass は root user。
-- `DotfilesIamTerraform`: `dotfiles-*` の IAM user / policy のみ。boundary policy の
-  作成・版変更は Deny し、付与だけ許可する。
+- `DotfilesIamTerraform`: `dotfiles-*` の IAM user / policy のみ。runtime boundary の
+  作成・版変更は Deny し、user には固定 boundary だけを付けられる。boundary の
+  削除は許可しない。
 - `ObservabilityTerraform`: assignment のみで inline policy なし。将来の workload
   operator 枠。
 - `dotfiles-observability-runtime-boundary`: Alloy runtime user の上限。CloudWatch

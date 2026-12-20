@@ -14,15 +14,32 @@ resource "oci_identity_dynamic_group" "compose_runtime" {
   }
 }
 
+variable "compose_runtime_secret_ocids" {
+  description = "Vault secret OCIDs that compose-runtime may read. Must match the vaultSecretId values in compose/observability/service.json."
+  type        = list(string)
+
+  validation {
+    condition = (
+      length(var.compose_runtime_secret_ocids) > 0 &&
+      alltrue([for id in var.compose_runtime_secret_ocids : can(regex("^ocid1\\.vaultsecret\\.", id))])
+    )
+    error_message = "Set at least one OCI Vault secret OCID."
+  }
+}
+
+locals {
+  compose_runtime_secret_condition = join(", ", formatlist("target.secret.id = '%s'", var.compose_runtime_secret_ocids))
+}
+
 resource "oci_identity_policy" "compose_runtime_secrets" {
   provider       = oci.iam
   compartment_id = var.tenancy_ocid
   name           = "compose-runtime-secrets"
   description    = "compose-runtime instance principal: read secret bundles (spike 2026-11-23)"
   statements = [
-    "Allow dynamic-group compose-runtime to read secret-bundles in compartment id ${local.compartment_id}",
-    "Allow dynamic-group compose-runtime to use vaults in compartment id ${local.compartment_id}",
-    "Allow dynamic-group compose-runtime to use keys in compartment id ${local.compartment_id}",
+    "Allow dynamic-group compose-runtime to read secret-bundles in compartment id ${local.compartment_id} where any {${local.compose_runtime_secret_condition}}",
+    "Allow dynamic-group compose-runtime to read vaults in compartment id ${local.compartment_id} where target.vault.id = '${oci_kms_vault.compose_secrets.id}'",
+    "Allow dynamic-group compose-runtime to use keys in compartment id ${local.compartment_id} where target.key.id = '${oci_kms_key.compose_secrets.id}'",
   ]
 
   lifecycle {

@@ -66,8 +66,8 @@ resource "aws_ssoadmin_account_assignment" "observability_terraform" {
 
 # --- S2 IAM-only operator ---
 # Manages dotfiles-* IAM users / policies only. Workload resources are out of
-# scope, and the boundary policy itself cannot be created or versioned here
-# (only attached). See the DenyBoundaryPolicyChanges statement.
+# scope. Users must keep the exact runtime boundary, the boundary cannot be
+# removed, and the boundary policy itself cannot be created or versioned here.
 resource "aws_ssoadmin_permission_set" "iam_terraform" {
   name             = "DotfilesIamTerraform"
   description      = "IAM-only Terraform operator for dotfiles-* IAM users, policies and boundaries"
@@ -97,8 +97,8 @@ resource "aws_ssoadmin_permission_set_inline_policy" "iam_terraform" {
         Action   = "iam:CreateUser"
         Resource = local.dotfiles_users
         Condition = {
-          StringLike = {
-            "iam:PermissionsBoundary" = local.dotfiles_policy
+          ArnEquals = {
+            "iam:PermissionsBoundary" = aws_iam_policy.runtime_boundary.arn
           }
         }
       },
@@ -128,10 +128,12 @@ resource "aws_ssoadmin_permission_set_inline_policy" "iam_terraform" {
           "iam:AttachUserPolicy",
           "iam:DetachUserPolicy",
         ]
-        Resource = [
-          local.dotfiles_users,
-          local.dotfiles_policy,
-        ]
+        Resource = local.dotfiles_users
+        Condition = {
+          ArnLike = {
+            "iam:PolicyARN" = local.dotfiles_policy
+          }
+        }
       },
       {
         Sid      = "KeepDotfilesUsersBounded"
@@ -139,16 +141,10 @@ resource "aws_ssoadmin_permission_set_inline_policy" "iam_terraform" {
         Action   = "iam:PutUserPermissionsBoundary"
         Resource = local.dotfiles_users
         Condition = {
-          StringLike = {
-            "iam:PermissionsBoundary" = local.dotfiles_policy
+          ArnEquals = {
+            "iam:PermissionsBoundary" = aws_iam_policy.runtime_boundary.arn
           }
         }
-      },
-      {
-        Sid      = "RemoveDotfilesUserBoundary"
-        Effect   = "Allow"
-        Action   = "iam:DeleteUserPermissionsBoundary"
-        Resource = local.dotfiles_users
       },
       {
         Sid    = "ManageDotfilesPolicies"
@@ -176,7 +172,7 @@ resource "aws_ssoadmin_permission_set_inline_policy" "iam_terraform" {
           "iam:DeletePolicyVersion",
           "iam:DeletePolicy",
         ]
-        Resource = "arn:aws:iam::${var.account_id}:policy/*boundary*"
+        Resource = aws_iam_policy.runtime_boundary.arn
       },
     ]
   })

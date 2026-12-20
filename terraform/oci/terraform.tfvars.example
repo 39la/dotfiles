@@ -7,6 +7,13 @@ dns_view_ocid                      = "<private-dns-view-ocid>"
 managed_compartment_ocid           = "<managed-compartment-ocid>"
 bastion_client_cidr_block_allow_list = ["<cidr>"]
 
+# Must match the vaultSecretId values in compose/observability/service.json.
+compose_runtime_secret_ocids = [
+  "<gcp-credentials-vault-secret-ocid>",
+  "<aws-access-key-id-vault-secret-ocid>",
+  "<aws-secret-access-key-vault-secret-ocid>",
+]
+
 # Imported service-owned policy statements. Keep them out of Git.
 psm_root_policy_statements = []
 psm_managed_compartment_policy_statements = []
