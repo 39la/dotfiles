@@ -7,11 +7,6 @@ locals {
     "monitoring.googleapis.com",
     "pubsub.googleapis.com",
   ])
-
-  runtime_roles = toset([
-    "roles/cloudtrace.agent",
-    "roles/logging.logWriter",
-  ])
 }
 
 resource "google_project_service" "observability" {

@@ -1,0 +1,17 @@
+# Copy to terraform.tfvars and fill locally. Never commit real values.
+tenancy_ocid             = "<tenancy-ocid>"
+managed_compartment_ocid = "<managed-compartment-ocid>"
+
+# Copy terraform/oci output instance_id.
+compose_runtime_instance_ocid = "<workload-instance-ocid>"
+
+# Must match the vaultSecretId values in compose/observability/service.json.
+compose_runtime_secret_ocids = [
+  "<gcp-credentials-vault-secret-ocid>",
+  "<aws-access-key-id-vault-secret-ocid>",
+  "<aws-secret-access-key-vault-secret-ocid>",
+]
+
+# Imported service-owned policy statements. Keep them out of Git.
+psm_root_policy_statements              = []
+psm_managed_compartment_policy_statements = []

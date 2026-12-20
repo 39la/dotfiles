@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 # GCP stage-0 bootstrap: create the operator/runtime identities before the
-# normal plan can run with impersonation.
+# workload roots can run with impersonation.
 #
-#   ./terraform/bootstrap.sh gcp [gcp|observability/gcp] [--check]
+#   ./terraform/bootstrap.sh gcp [gcp-iam|observability/gcp-iam] [--check]
 #
-# This replaces the targeted-apply block that used to live in the old per-root
-# entrypoints. The normal entrypoint never creates IAM implicitly.
+# The workload entrypoint never creates IAM implicitly.
 set -euo pipefail
 
 umask 077
@@ -17,13 +16,13 @@ export TERRAFORM_DIR
 # shellcheck source=../scripts/credentials.sh
 . "${TERRAFORM_DIR}/scripts/credentials.sh"
 
-ROOT="gcp"
+ROOT="gcp-iam"
 CHECK_ONLY=""
 for arg in "$@"; do
   case "$arg" in
-  gcp | observability/gcp) ROOT="$arg" ;;
+  gcp-iam | observability/gcp-iam) ROOT="$arg" ;;
   --check) CHECK_ONLY="check" ;;
-  *) tf_fail "usage: bootstrap.sh gcp [gcp|observability/gcp] [--check]" ;;
+  *) tf_fail "usage: bootstrap.sh gcp [gcp-iam|observability/gcp-iam] [--check]" ;;
   esac
 done
 
@@ -67,7 +66,7 @@ fi
 printf 'operator %s is missing\n' "$OPERATOR"
 
 case "$ROOT" in
-gcp)
+gcp-iam)
   gcloud services enable \
     iam.googleapis.com \
     cloudresourcemanager.googleapis.com \
@@ -75,17 +74,8 @@ gcp)
     compute.googleapis.com \
     billingbudgets.googleapis.com \
     --project="$PROJECT"
-  targets=(
-    google_service_account.operator
-    google_service_account.runtime
-    google_project_iam_custom_role.operator
-    google_project_iam_member.operator
-    google_project_iam_member.runtime
-    google_service_account_iam_member.operator_impersonation
-    google_service_account_iam_member.operator_attaches_runtime
-  )
   ;;
-observability/gcp)
+observability/gcp-iam)
   gcloud services enable \
     iam.googleapis.com \
     cloudresourcemanager.googleapis.com \
@@ -95,23 +85,8 @@ observability/gcp)
     monitoring.googleapis.com \
     cloudtrace.googleapis.com \
     --project="$PROJECT"
-  targets=(
-    google_service_account.operator
-    google_project_iam_custom_role.operator
-    google_project_iam_member.operator
-    google_service_account_iam_member.operator_impersonation
-    google_service_account.runtime
-    google_project_iam_member.runtime
-    google_service_account_key.runtime
-    google_project_iam_member.grafana_monitoring
-  )
   ;;
 esac
 
-args=()
-for target in "${targets[@]}"; do
-  args+=("-target=${target}")
-done
-
-tofu -chdir="$DIR" apply -input=false -auto-approve "${args[@]}"
+tofu -chdir="$DIR" apply -input=false -auto-approve
 exec "${TERRAFORM_DIR}/tofu.sh" "$ROOT" plan

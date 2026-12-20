@@ -1,6 +1,5 @@
-# IAM 部（旧 gcp-bootstrap/ から統合）。default provider（管理者 credential）で実行する。
-# operator 自身と runtime identity、custom role、impersonation をここで所有し、
-# workload 部（google.operator）からは IAM を変更できない。
+# GCP IAM identities and bindings. This root runs with the admin user session;
+# workload roots only impersonate the operator created here.
 
 resource "google_service_account" "operator" {
   project      = var.project_id

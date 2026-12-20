@@ -45,8 +45,10 @@ CHECK = os.environ.get("CHECK_ONLY") == "1"
 BACKEND_ENV = os.path.join(CRED_DIR, "oci-backend.env")
 IAM_ENV = os.path.join(CRED_DIR, "oci-iam.env")
 IAM_KEY = os.path.join(CRED_DIR, "terraform-iam.pem")
-BACKEND_HCL = os.path.join(TERRAFORM_DIR, "oci", "backend.hcl")
-BACKEND_EXAMPLE = os.path.join(TERRAFORM_DIR, "oci", "backend.hcl.example")
+BACKEND_EXAMPLES = {
+    root: os.path.join(TERRAFORM_DIR, root, "backend.hcl.example")
+    for root in ("oci", "oci-iam")
+}
 
 
 def run(args, profile="DEFAULT", allow_fail=False):
@@ -97,7 +99,7 @@ def env_value(path, key):
 
 
 tenancy = None
-tfvars = os.path.join(TERRAFORM_DIR, "oci", "terraform.tfvars")
+tfvars = os.path.join(TERRAFORM_DIR, "oci-iam", "terraform.tfvars")
 if os.path.exists(tfvars):
     match = re.search(r'tenancy_ocid\s*=\s*"([^"]+)"', open(tfvars).read())
     if match:
@@ -263,7 +265,7 @@ if not CHECK and not iam_group:
             "--name",
             "TerraformIam",
             "--description",
-            "OpenTofu IAM/budget operator for the unified OCI root",
+            "OpenTofu IAM/budget operator for the oci-iam root",
         ]
     )["id"]
     print("  -> created group TerraformIam")
@@ -279,7 +281,7 @@ if not CHECK and not iam_user:
             "--name",
             "terraform-iam",
             "--description",
-            "OpenTofu IAM/budget operator for the unified OCI root",
+            "OpenTofu IAM/budget operator for the oci-iam root",
             "--email",
             "terraform-iam@example.com",
         ]
@@ -315,7 +317,7 @@ if not CHECK and not iam_policy:
             "--name",
             "terraform-iam",
             "--description",
-            "Least-privilege IAM and budget management for the unified OCI Terraform root",
+            "Least-privilege IAM and budget management for the oci-iam Terraform root",
             "--statements",
             json.dumps(
                 [
@@ -394,19 +396,21 @@ if iam_user:
 if not os.path.exists(IAM_KEY):
     print("  WARN %s is missing; re-upload or recreate the API key" % IAM_KEY)
 
-if not os.path.exists(BACKEND_HCL):
-    if not CHECK:
-        template = open(BACKEND_EXAMPLE).read()
-        write_private(BACKEND_HCL, template.replace("<namespace>", namespace))
-        print("  -> wrote %s" % BACKEND_HCL)
+for backend_root in ("oci", "oci-iam"):
+    backend_hcl = os.path.join(TERRAFORM_DIR, backend_root, "backend.hcl")
+    if not os.path.exists(backend_hcl):
+        if not CHECK:
+            template = open(BACKEND_EXAMPLES[backend_root]).read()
+            write_private(backend_hcl, template.replace("<namespace>", namespace))
+            print("  -> wrote %s" % backend_hcl)
+        else:
+            status(False, "%s backend.hcl" % backend_root)
     else:
-        status(False, "backend.hcl")
-else:
-    status(True, "backend.hcl")
+        status(True, "%s backend.hcl" % backend_root)
 PY
 
 if [ "$CHECK_ONLY" = 1 ]; then
   exit 0
 fi
 
-"${TERRAFORM_DIR}/tofu.sh" oci plan
+"${TERRAFORM_DIR}/tofu.sh" oci-iam plan

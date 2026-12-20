@@ -9,33 +9,39 @@ Terraform / OpenTofu 全体の IAM 設計判断。resource の一覧はコード
 - IAM を変更できる identity を限定する。workload operator は IAM を変更できない。
 - 長命な鍵を減らす。GCP operator は impersonation、AWS operator は SSO、OCI は
   用途別 API key。
-- 管理者 credential は bootstrap だけ。日常の plan / apply では使わない。
+- 管理者 credential は IAM / access root だけ。workload の日常 plan / apply では使わない。
 - secret 値は Terraform で管理しない。OCI Vault の `secret_content` は
   `ignore_changes`。
 
 ## コード配置
 
-| file | 内容 |
+| root / file | 内容 |
 | --- | --- |
-| `oci/iam_identity.tf` | compartment / user / group / membership |
-| `oci/iam_policies.tf` | OCI policy |
-| `oci/iam_runtime.tf` | instance principal の dynamic group と policy |
+| `oci/` | workload（network / instance / volume / DNS / Bastion / Logging / Events） |
+| `oci-iam/` | compartment / user / group / policy / dynamic group / budget / Vault |
 | `aws/sso.tf` | Identity Center の permission set / assignment |
 | `aws/iam_runtime.tf` | runtime permissions boundary |
-| `gcp/iam.tf` | GCP workload の operator / runtime / custom role |
-| `observability/gcp/iam.tf` | observability project の operator / runtime |
+| `gcp/` | 主 project の workload |
+| `gcp-iam/` | 主 project の operator / runtime / custom role / Grafana SA |
+| `observability/gcp/` | observability project の workload |
+| `observability/gcp-iam/` | observability project の operator / runtime / project IAM |
 | `observability/oci/identity.tf` | Connector Hub 用 dynamic group / policy |
+| `observability/grafana-cloud/` | Grafana Cloud dashboard / folder |
+| `observability/grafana-cloud-access/` | Grafana Cloud access policy / service account / token |
+| `observability/datadog/` | Datadog dashboard |
+| `observability/datadog-access/` | Datadog API key / application key |
 
 ## OCI
 
-- `TerraformInfra`: workload（network / instance / volume / DNS / Bastion /
-  Logging / Events）。IAM は inspect のみ。
+- `TerraformInfra`: workload。IAM は inspect のみで、`oci-iam` が作った
+  compartment OCID を `always_free_compartment_ocid` で受け取る。
 - `TerraformIam`: IAM / budget / Vault。tenancy 全体の user / group / policy を
-  変更できるため、この root 専用。
+  変更できるため、`oci-iam` root 専用。
 - `TerraformObservability`: Streaming / Connector / APM。user / group は名前で限定。
 - `TerraformStateBackend`: `tofu-state` の object のみ。
 - `compose-runtime`: instance principal。GCP credentials と AWS access key の Vault
-  secret 3件、metrics、log、audit の read。
+  secret 3件、metrics、log、audit の read。dynamic group は `instance_id` output を
+  `oci-iam` の `compose_runtime_instance_ocid` に写した1台だけに一致する。
 - 管理者 `Administrators` は break-glass。`DEFAULT` profile は stage 0 だけ。
 
 state bucket と Customer Secret Key は Terraform 管理外。backend group / user /
@@ -56,19 +62,24 @@ Identity Center の有効化と identity source は stage 0 の手作業。Terra
 
 ## GCP
 
-- 管理者 credential（default provider）は IAM 部だけを実行する。
-- operator SA は鍵を持たず、`roles/iam.serviceAccountTokenCreator` で
-  impersonate する。workload 部は `google.operator` alias で実行する。
-- operator SA の custom role に IAM 権限は含めない。
-- runtime SA は log / metric / trace の write のみ。
+- `gcp-iam` と `observability/gcp-iam` だけが管理者 user session の default provider
+  で IAM / SA key を扱う。
+- workload root は default / alias provider の両方で operator SA を impersonate する。
+  operator SA は鍵を持たない。
+- operator SA の custom role に project IAM の変更権限は含めない。
+- runtime SA は log / metric / trace の write のみ。runtime SA key は IAM root に置く。
 - GCP operator の tokenCreator は `user+admin@example.com` に統一済み。
 
 ## SaaS
 
-- Cloudflare は zone-scoped token 1本。`cloudflare` と `dns` で共有する。
-- Grafana Cloud は operator / dashboard / ingest / break-glass の4 identity。
-  ingest は write-only。
-- Datadog は ingest API key と dashboard 用 app key を分ける。
+- Cloudflare は token を分ける。`dns` は DNS 日常運用用、`cloudflare` は zone
+  setting / security / Email Routing / Logpush 用。credential file は
+  `cloudflare-dns.env` と `cloudflare-zone.env`。
+- Grafana Cloud は access / dashboard / ingest / break-glass の4系統。access root
+  だけが org access policy token を使い、dashboard root は stack service account
+  token だけを使う。ingest は write-only。
+- Datadog は access root が ingest / dashboard / operator の key を管理する。
+  dashboard root は dashboard 用の API key + dashboard scope だけの application key を使う。
 - New Relic は dashboard だけを Terraform 管理し、USER key は管理しない。
 
 ## state
@@ -77,6 +88,26 @@ Identity Center の有効化と identity source は stage 0 の手作業。Terra
 - state には GCP SA key、Datadog / Grafana / New Relic の一部の鍵、Logpush の
   R2 secret が載る。backend の access policy と versioning を防御線にする。
 - OCI Vault の secret 値は state に入れない。
+
+## root 分割 migration
+
+root 分割は state をまたぐ resource 移動。workload root 側には `destroy = false` の
+`removed` block を置き、移動済み resource を誤って削除しないようにしている。一方で、
+新しい IAM / access root は既存 resource を自動では adopt しない。順序を変えずに行う。
+
+1. 対象 root の `state pull` backup を取る。
+2. 新しい root の `backend.hcl`、tfvars、credential env を作る。
+3. key / token 以外の既存 resource を新しい root へ `tofu.sh <root> import` で adopt する。
+   ID は旧 state か cloud console から確認する。
+4. 新しい root を apply する。GCP SA key、Grafana token、Datadog key は secret 値を
+   import できないため、新しい値が発行される。必要な値を ragenix / credential env へ写す。
+5. workload / dashboard root を apply し、旧 state から moved resource を外す。
+   `observability/gcp` では sink writer の project-level binding を topic-level binding へ
+   置き換える。
+6. 新しい key / token への切り替えを確認してから、旧 key / token を cloud console / CLI で revoke する。
+
+live migration を済ませるまでは、IAM / access root と workload root の apply 順序を
+運用対象として扱う。自動化した一括 apply はしない。
 
 ## 運用
 

@@ -1,5 +1,5 @@
-# IAM 部（旧 gcp-bootstrap/ から統合）。default provider（管理者 credential）で実行する。
-# operator identity と impersonation をここで所有し、workload 部（google.operator）からは IAM を変更できない。
+# Observability GCP IAM identities and bindings. This root runs with the admin user session;
+# the workload root only impersonates the operator created here.
 # operator の service account 鍵は廃止済み（impersonation のみ）。
 
 resource "google_service_account" "operator" {

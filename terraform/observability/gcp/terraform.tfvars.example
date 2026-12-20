@@ -1,2 +1,2 @@
 # Copy to terraform.tfvars and fill locally. Never commit real values.
-bootstrap_admin_member = "user:<admin-email>"
+# This workload root has no required variables.

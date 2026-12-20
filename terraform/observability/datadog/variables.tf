@@ -1,11 +1,11 @@
 variable "api_key" {
-  description = "Datadog API key used by the provider bootstrap."
+  description = "Datadog API key used with the dashboard application key."
   type        = string
   sensitive   = true
 }
 
 variable "app_key" {
-  description = "Datadog application key with dashboards_read/write for Terraform."
+  description = "Datadog application key limited to dashboards_read/write for Terraform."
   type        = string
   sensitive   = true
 }

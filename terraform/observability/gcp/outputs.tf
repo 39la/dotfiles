@@ -1,12 +1,6 @@
 output "runtime_service_account_email" {
   description = "GCP runtime service account email for Alloy."
-  value       = google_service_account.runtime.email
-}
-
-output "runtime_credentials_json" {
-  description = "ADC JSON for Alloy runtime; store only in ragenix."
-  value       = google_service_account_key.runtime.private_key
-  sensitive   = true
+  value       = local.runtime_service_account_email
 }
 
 output "subscription_name" {
@@ -16,5 +10,5 @@ output "subscription_name" {
 
 output "operator_service_account_email" {
   description = "Terraform operator service account email。"
-  value       = google_service_account.operator.email
+  value       = local.operator_service_account_email
 }

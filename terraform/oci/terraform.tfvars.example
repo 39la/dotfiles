@@ -1,19 +1,8 @@
 # Copy to terraform.tfvars and fill locally. Never commit real values.
-tenancy_ocid                       = "<tenancy-ocid>"
-availability_domain                = "<availability-domain>"
-image_ocid                         = "<ubuntu-24.04-arm-image-ocid>"
-boot_volume_ocid                   = "<boot-volume-ocid>"
-dns_view_ocid                      = "<private-dns-view-ocid>"
-managed_compartment_ocid           = "<managed-compartment-ocid>"
+tenancy_ocid                         = "<tenancy-ocid>"
+always_free_compartment_ocid         = "<always-free-compartment-ocid>"
+availability_domain                  = "<availability-domain>"
+image_ocid                           = "<ubuntu-24.04-arm-image-ocid>"
+boot_volume_ocid                     = "<boot-volume-ocid>"
+dns_view_ocid                        = "<private-dns-view-ocid>"
 bastion_client_cidr_block_allow_list = ["<cidr>"]
-
-# Must match the vaultSecretId values in compose/observability/service.json.
-compose_runtime_secret_ocids = [
-  "<gcp-credentials-vault-secret-ocid>",
-  "<aws-access-key-id-vault-secret-ocid>",
-  "<aws-secret-access-key-vault-secret-ocid>",
-]
-
-# Imported service-owned policy statements. Keep them out of Git.
-psm_root_policy_statements = []
-psm_managed_compartment_policy_statements = []

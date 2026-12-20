@@ -1,9 +1,14 @@
+locals {
+  runtime_roles = toset([
+    "roles/cloudtrace.agent",
+    "roles/logging.logWriter",
+  ])
+}
+
 resource "google_service_account" "runtime" {
   account_id   = var.runtime_service_account_id
   display_name = "Dotfiles observability runtime"
   description  = "Least-privilege runtime identity for Alloy Cloud Logging input and canary telemetry."
-
-  depends_on = [google_project_service.observability]
 
   lifecycle {
     prevent_destroy = true

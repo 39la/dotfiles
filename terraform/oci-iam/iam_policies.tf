@@ -3,7 +3,6 @@
 # do not edit them in the console or in code.
 
 resource "oci_identity_policy" "tenant_admin" {
-  provider       = oci.iam
   compartment_id = var.tenancy_ocid
   name           = "Tenant Admin Policy"
   description    = "Tenant Admin Policy"
@@ -15,7 +14,6 @@ resource "oci_identity_policy" "tenant_admin" {
 }
 
 resource "oci_identity_policy" "psm_root" {
-  provider       = oci.iam
   compartment_id = var.tenancy_ocid
   name           = "PSM-root-policy-compartments"
   description    = "PSM managed compartment root policy"
@@ -28,7 +26,6 @@ resource "oci_identity_policy" "psm_root" {
 }
 
 resource "oci_identity_policy" "psm_compartment" {
-  provider       = oci.iam
   compartment_id = var.managed_compartment_ocid
   name           = "PSM-mgd-comp-policy"
   description    = "PSM managed compartment policy"
@@ -41,7 +38,6 @@ resource "oci_identity_policy" "psm_compartment" {
 }
 
 resource "oci_identity_policy" "backend" {
-  provider       = oci.iam
   compartment_id = var.tenancy_ocid
   name           = "opentofu-state-backend"
   description    = "Least-privilege access for the OpenTofu S3 backend bucket"
@@ -56,7 +52,6 @@ resource "oci_identity_policy" "backend" {
 }
 
 resource "oci_identity_policy" "infra" {
-  provider       = oci.iam
   compartment_id = var.tenancy_ocid
   name           = "terraform-infra"
   description    = "Least-privilege OpenTofu access for the OCI workload"
@@ -81,7 +76,6 @@ resource "oci_identity_policy" "infra" {
 }
 
 resource "oci_identity_policy" "observability_operator" {
-  provider       = oci.iam
   compartment_id = var.tenancy_ocid
   name           = "terraform-observability"
   description    = "Least-privilege OCI operator policy for observability resources"
@@ -104,10 +98,9 @@ resource "oci_identity_policy" "observability_operator" {
 }
 
 resource "oci_identity_policy" "iam" {
-  provider       = oci.iam
   compartment_id = var.tenancy_ocid
   name           = "terraform-iam"
-  description    = "Least-privilege IAM and budget management for the unified OCI Terraform root"
+  description    = "Least-privilege IAM and budget management for the oci-iam Terraform root"
   statements = [
     "Allow group TerraformIam to manage compartments in tenancy",
     "Allow group TerraformIam to manage users in tenancy",

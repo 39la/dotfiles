@@ -1,6 +1,6 @@
 # Grafana Monitoring Viewer identity（2026-11-23 に gcloud で手動作成したものを
 # 2026-11-24 に Terraform 化）。SA 本体と自 project 側 binding はこの root が所有し、
-# observability-509319 側 binding は observability/gcp root が所有する。
+# observability-509319 側 binding は observability/gcp-iam root が所有する。
 
 resource "google_service_account" "grafana_monitoring" {
   project      = var.project_id

@@ -16,16 +16,6 @@ variable "operator_service_account_id" {
   default     = "dotfiles-observability-tf"
 }
 
-variable "bootstrap_admin_member" {
-  description = "operator service accountをimpersonateする管理者principal。例: user:admin@example.com。"
-  type        = string
-
-  validation {
-    condition     = can(regex("^(user|group|serviceAccount):.+$", var.bootstrap_admin_member))
-    error_message = "IAM member形式でprincipalを指定してください。"
-  }
-}
-
 variable "sink_name" {
   description = "Project log sink forwarding logs to Pub/Sub."
   type        = string
